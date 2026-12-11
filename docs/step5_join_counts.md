@@ -34,7 +34,7 @@ Generated 2026-12-11T19:46:15+00:00 by `spark/jobs/gold.py` in 54.6 s. Every num
 
 | Side | Bucket | Count | Unit | Hypothesized reason | Examples |
 |---|---|---|---|---|---|
-| `fsds_sub` | in-scope filings whose CIK has no companyfacts document | 1 (1 distinct cik) | filings | The SEC's bulk companyfacts.zip has no document for this CIK: the company has no XBRL financial data in the API (listed in data/seed/edgar/companyfacts_missing_ciks.txt when the seed was built). Gold requires a companyfacts document (name, cover-page shares), so these filings are left out. | 0001953940, BLACKSTONE PRIVATE EQUITY STRATEGIES FUND (TE) L.P., 0001953940-26-000007, 10-Q |
+| `fsds_sub` | in-scope filings whose CIK has no companyfacts document | 1 (1 distinct cik) | filings | The SEC's bulk companyfacts.zip has no document for this CIK: the company has no XBRL financial data in the API. Gold requires a companyfacts document (name, cover-page shares), so these filings are left out. | 0001953940, BLACKSTONE PRIVATE EQUITY STRATEGIES FUND (TE) L.P., 0001953940-26-000007, 10-Q |
 | `companyfacts_companies` | documents with no in-scope 10-K/10-Q in fsds_sub | 0 | companies | companyfacts was subset to the CIKs with an in-scope 10-K/10-Q, so this should be 0. |  |
 | `fsds_sub` | in-scope filings with no instance-file prefix | 0 | filings | fsds_sub.instance is empty or starts with a separator, so no ticker can be derived. |  |
 | `fsds_sub` | ambiguous squashed matches (several Stooq tickers without '-' equal the prefix) | 0 | filings | The prefix equals several Stooq tickers once '-' is removed (e.g. 'ABCD' = 'AB-CD' and 'ABC-D'); the alphabetically first is used. |  |

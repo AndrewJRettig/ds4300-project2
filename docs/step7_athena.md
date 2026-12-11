@@ -22,7 +22,7 @@ Everything runs as the last compose service, `serve`, after `validate` succeeds.
 
 > For 10-K and 10-Q filings, do companies that report year-over-year growth in revenue and net income earn higher stock returns in the 1, 5, and 30 trading days after the filing, and is the effect different for small vs. large companies?
 
-Returns are measured from each filing's **reaction date**: the trading day the market could first react, so the next trading day for filings accepted at or after the 4 pm ET close (65% of filings). Company size is market cap at filing: the base close × the cover-page shares outstanding from **companyfacts** (`dei:EntityCommonStockSharesOutstanding`), falling back to the FSDS share count. Small < $2B, mid $2–10B, large ≥ $10B.
+Returns are measured from each filing's **reaction date**: the trading day the market could first react, so the next trading day for filings accepted at or after the 4 pm ET close (65% of all in-scope filings; 8,945 of the 13,394 filings in `filing_returns`, or 67%). Company size is market cap at filing: the base close × the cover-page shares outstanding from **companyfacts** (`dei:EntityCommonStockSharesOutstanding`), falling back to the FSDS share count. Small < $2B, mid $2–10B, large ≥ $10B.
 
 **Answer: yes. Filings with growth in both revenue and net income are followed by higher returns at every horizon. The effect is about four times larger for small companies than for mid- and large-caps.**
 
@@ -52,13 +52,13 @@ Returns are measured from each filing's **reaction date**: the trading day the m
 
 **Caveats.**
 - Returns are raw, not market-adjusted, and the result is correlational.
-- Size is unknown for 472 filings with no share count (mostly dual-class companies such as Brown-Forman, whose cover-page shares are reported per class and so aren't in companyfacts).
+- Size is unknown for 472 filings. 439 have no share count at all (mostly dual-class companies such as Brown-Forman, whose cover-page shares are reported per class and so aren't in companyfacts), and the other 33 have a share count but no base close to value it at.
 
 ## Q2: Which industries look most expensive relative to earnings and sales?
 
 > As of each company's latest 10-K, what are the price-to-earnings and price-to-sales ratios, and how do they differ by industry (SIC) and listing exchange?
 
-P/E = price ÷ diluted EPS (FSDS). P/S = market cap ÷ revenue, where market cap uses the **companyfacts** cover-page shares outstanding (2,861 of 3,322 companies; FSDS share counts otherwise). The price is the first close on or after the reaction date. Split-adjusted Stooq prices are reconciled with as-filed EPS and shares (79 splits detected and restated), and implausible ratios (P/E < 1 or > 1,000; extreme P/S) are flagged and excluded.
+P/E = price ÷ diluted EPS (FSDS). P/S = market cap ÷ revenue, where market cap uses the **companyfacts** cover-page shares outstanding (2,861 of 3,322 companies; FSDS share counts otherwise). The price is the first close on or after the reaction date. Split-adjusted Stooq prices are reconciled with as-filed EPS and shares (39 companies with a split after their latest 10-K were detected and restated), and implausible ratios (P/E < 1 or > 1,000; extreme P/S) are flagged and excluded.
 
 **Answer: by P/E, Construction and Manufacturing are the most expensive divisions and Finance/Insurance/Real Estate is by far the cheapest. At the industry level, amusement & recreation, heavy construction, and electronic equipment lead. On sales, Finance is the most expensive and retail/wholesale the cheapest. Nasdaq's profitable companies trade at a lower P/E but a higher P/S than NYSE's.**
 

@@ -404,7 +404,7 @@ def build(spark):
     no_doc = filings.join(companies, "cik", "left_anti")
     failure("fsds_sub", "in-scope filings whose CIK has no companyfacts document", no_doc, "filings",
             "The SEC's bulk companyfacts.zip has no document for this CIK: the company has no XBRL financial data "
-            "in the API (listed in data/seed/edgar/companyfacts_missing_ciks.txt when the seed was built). Gold requires "
+            "in the API. Gold requires "
             "a companyfacts document (name, cover-page shares), so these filings are left out.",
             ["cik", "fsds_name", "adsh", "form"], distinct="cik", order=["cik", "adsh"])
     f1 = filings.join(companies, "cik")
