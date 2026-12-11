@@ -1,0 +1,41 @@
+# Pipeline configuration shared by every stage.
+# Secrets (AWS keys, passwords, SEC User-Agent) live in .env, not here.
+
+[scope]
+fsds_quarters = ["2025q4", "2026q1", "2026q2", "2026q3"]
+forms = ["10-K", "10-Q"]
+price_start_date = "2025-01-01"
+
+[sources.fsds]
+name = "SEC Financial Statement Data Sets"
+url_template = "https://www.sec.gov/files/dera/data/financial-statement-data-sets/{quarter}.zip"
+files = ["sub.txt", "num.txt"]
+source_system = "postgres"
+join_keys = { cik = "int, pad to 10 digits", adsh = "accession number" }
+
+[sources.edgar]
+name = "SEC EDGAR Submissions API"
+url_template = "https://data.sec.gov/submissions/CIK{cik10}.json"
+ticker_map_url = "https://www.sec.gov/files/company_tickers_exchange.json"
+max_requests_per_sec = 5
+source_system = "mongo"
+join_keys = { cik = "10-digit zero-padded string", tickers = "array, joins to stooq" }
+
+[sources.stooq]
+name = "Stooq U.S. Daily Prices"
+download_page = "https://stooq.com/db/h/"
+archive = "d_us_txt.zip"
+include_dirs = ["nasdaq stocks", "nyse stocks", "nysemkt stocks"]
+source_system = "postgres"
+join_keys = { ticker = "strip .US suffix, uppercase, . and / -> -" }
+
+[s3]
+seed_prefix = "seed"
+raw_prefix = "raw"          # raw/<dataset>/<YYYY-MM-DD>/
+warehouse_prefix = "warehouse"
+
+[financial_tags]
+revenue = ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax"]
+net_income = ["NetIncomeLoss"]
+eps_diluted = ["EarningsPerShareDiluted"]
+diluted_shares = ["WeightedAverageNumberOfDilutedSharesOutstanding", "CommonStockSharesOutstanding"]
