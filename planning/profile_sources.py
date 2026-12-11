@@ -52,7 +52,7 @@ def read_tsv(zf: zipfile.ZipFile, name: str):
 
 def profile_fsds(zip_path: Path) -> dict:
     tags = CONFIG["financial_tags"]
-    wanted = {t for group in tags.values() for t in group} | {"EntityCommonStockSharesOutstanding"}
+    wanted = {t for group in tags.values() if isinstance(group, list) for t in group} | {"EntityCommonStockSharesOutstanding"}
     with zipfile.ZipFile(zip_path) as zf:
         subs = list(read_tsv(zf, "sub.txt"))
         num_rows, num_cols, tag_counts = 0, None, Counter()
@@ -156,8 +156,13 @@ def main():
     parser.add_argument("--quarter", default=CONFIG["scope"]["fsds_quarters"][-1])
     args = parser.parse_args()
 
-    fsds_cfg, edgar_cfg = CONFIG["sources"]["fsds"], CONFIG["sources"]["edgar"]
-    fsds_zip = download(fsds_cfg["url_template"].format(quarter=args.quarter), CACHE / f"{args.quarter}.zip")
+    # Step 1 history: written for the first design (EDGAR submissions API). That config section was removed in the
+    # 2026-12-11 redesign, so its one setting used here is kept locally. Not used by the pipeline.
+    edgar_cfg = CONFIG["sources"].get("edgar", {"ticker_map_url": "https://www.sec.gov/files/company_tickers_exchange.json"})
+    fsds_cfg = CONFIG["sources"]["fsds"]
+    seed_zip = ROOT / CONFIG["paths"]["seed_dir"] / "fsds" / f"{args.quarter}.zip"
+    fsds_zip = seed_zip if seed_zip.exists() else download(
+        fsds_cfg["url_template"].format(quarter=args.quarter), CACHE / f"{args.quarter}.zip")
     ticker_map = download(edgar_cfg["ticker_map_url"], CACHE / "company_tickers_exchange.json")
 
     print("Profiling FSDS (reads ~4M num rows, takes a minute)...")

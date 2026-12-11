@@ -1,0 +1,174 @@
+# AWS settings shared by every service that talks to "AWS" (Floci locally).
+# Floci accepts any credentials; account 000000000000 per the class setup.
+x-aws-env: &aws-env
+  AWS_ENDPOINT_URL: ${AWS_ENDPOINT_URL:-http://floci:4566}
+  S3_ENDPOINT_URL: ${AWS_ENDPOINT_URL:-http://floci:4566}
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-000000000000}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-test}
+  AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
+  AWS_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
+  S3_BUCKET: ${S3_BUCKET:-ds4300-lake}
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ds4300
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ds4300}
+      POSTGRES_DB: sources
+    command: ["postgres", "-c", "max_wal_size=4GB"]
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ds4300 -d sources"]
+      interval: 5s
+      retries: 20
+
+  mongo:
+    image: mongo:7
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ds4300
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:-ds4300}
+    # Cap WiredTiger's cache (default: half the VM's RAM) so Mongo leaves room for the Spark stages.
+    command: ["mongod", "--wiredTigerCacheSizeGB", "1"]
+    ports: ["27017:27017"]
+    volumes: [mongodata:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      retries: 20
+
+  # Loads data/seed/ into Postgres + Mongo and writes docs/step2_baseline_counts.*
+  # Makes sure data/seed/ is complete: no-op if it is, otherwise downloads the archives in
+  # config/seed_mirror.toml (never the SEC or Stooq), verifies checksums, and extracts them.
+  seed:
+    image: python:3.11-slim
+    command: ["python", "/app/restore_seed.py"]
+    environment:
+      SEED_BASE_URL: ${SEED_BASE_URL:-}
+      DATA_DIR: /data
+    volumes:
+      - ./seed/restore_seed.py:/app/restore_seed.py:ro
+      - ./config:/app/config:ro
+      - ./data:/data
+
+  bootstrap:
+    build:
+      context: .
+      dockerfile: bootstrap/Dockerfile
+    depends_on:
+      seed: { condition: service_completed_successfully }
+      postgres: { condition: service_healthy }
+      mongo: { condition: service_healthy }
+    environment:
+      PG_DSN: postgresql://ds4300:${POSTGRES_PASSWORD:-ds4300}@postgres:5432/sources
+      MONGO_URI: mongodb://ds4300:${MONGO_PASSWORD:-ds4300}@mongo:27017/
+      SEED_DIR: /seed
+    volumes:
+      - ./data/seed:/seed:ro
+      - ./config:/app/config:ro
+      - ./docs:/app/docs
+
+  # Local AWS emulator (S3, Glue, Athena) used in class. All AWS calls go to http://floci:4566.
+  floci:
+    image: floci/floci:2.6.0
+    environment:
+      FLOCI_STORAGE_MODE: persistent   # keep S3 objects + Glue catalog across restarts
+    ports: ["4566:4566"]
+    volumes:
+      - flocidata:/app/data
+      # Floci's Athena runs each query in a container it starts itself, so it needs the Docker socket.
+      - /var/run/docker.sock:/var/run/docker.sock
+    # healthcheck is built into the image
+
+  # Source DBs -> s3://<S3_BUCKET>/raw/<dataset>/<date>/ + manifests (writes docs/step3_manifests/)
+  extract_load:
+    build:
+      context: .
+      dockerfile: extract_load/Dockerfile
+    depends_on:
+      bootstrap: { condition: service_completed_successfully }
+      floci: { condition: service_healthy }
+    environment:
+      <<: *aws-env
+      PG_DSN: postgresql://ds4300:${POSTGRES_PASSWORD:-ds4300}@postgres:5432/sources
+      MONGO_URI: mongodb://ds4300:${MONGO_PASSWORD:-ds4300}@mongo:27017/
+    volumes:
+      - ./config:/app/config:ro
+      - ./docs:/app/docs
+
+  # Bronze (S3) -> cleaned silver Iceberg tables in the Glue Data Catalog (writes docs/step4_cleaning_counts.*)
+  transform:
+    build:
+      context: .
+      dockerfile: spark/Dockerfile
+    depends_on:
+      extract_load: { condition: service_completed_successfully }
+      floci: { condition: service_healthy }
+    environment:
+      <<: *aws-env
+      ICEBERG_CATALOG_TYPE: ${ICEBERG_CATALOG_TYPE:-}  # empty = [silver].catalog_type (glue)
+    volumes:
+      - ./config:/app/config:ro
+      - ./docs:/app/docs
+
+  # Silver -> integrated gold Iceberg tables (Glue database `gold`), then key checks (writes docs/step5_join_counts.*)
+  integrate:
+    build:
+      context: .
+      dockerfile: spark/Dockerfile   # same image as transform; only the command differs
+    depends_on:
+      transform: { condition: service_completed_successfully }
+      floci: { condition: service_healthy }
+    environment:
+      <<: *aws-env
+      ICEBERG_CATALOG_TYPE: ${ICEBERG_CATALOG_TYPE:-}
+    command: ["bash", "-c", "/opt/spark/bin/spark-submit --master 'local[4]' --driver-memory 1536m /app/jobs/gold.py && /opt/spark/bin/spark-submit --master 'local[4]' --driver-memory 1g /app/jobs/verify_gold.py"]
+    volumes:
+      - ./config:/app/config:ro
+      - ./docs:/app/docs
+
+  # Step 6: row counts source -> bronze -> silver -> gold, key checks, and three record traces that also read the
+  # source DBs (writes docs/step6_validation.* and docs/step6_traces.*). Exits non-zero on any unexplained difference.
+  validate:
+    build:
+      context: .
+      dockerfile: spark/validate.Dockerfile   # = the transform image + psycopg/pymongo
+      additional_contexts:
+        spark_image: service:transform
+    depends_on:
+      integrate: { condition: service_completed_successfully }
+      floci: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+      mongo: { condition: service_healthy }
+    environment:
+      <<: *aws-env
+      ICEBERG_CATALOG_TYPE: ${ICEBERG_CATALOG_TYPE:-}
+      PG_DSN: postgresql://ds4300:${POSTGRES_PASSWORD:-ds4300}@postgres:5432/sources
+      MONGO_URI: mongodb://ds4300:${MONGO_PASSWORD:-ds4300}@mongo:27017/
+    command: ["/opt/spark/bin/spark-submit", "--master", "local[4]", "--driver-memory", "2g", "/app/jobs/validate.py"]
+    volumes:
+      - ./config:/app/config:ro
+      - ./docs:/app/docs
+
+  # Step 7: saves athena/queries/*.sql as Athena named queries, runs them on Floci's Athena,
+  # and writes docs/step7_query_results.md. Reuses the extract_load image (it has boto3).
+  serve:
+    build:
+      context: .
+      dockerfile: extract_load/Dockerfile
+    depends_on:
+      validate: { condition: service_completed_successfully }
+      floci: { condition: service_healthy }
+    environment:
+      <<: *aws-env
+    command: ["python", "/app/athena/serve.py"]
+    volumes:
+      - ./athena:/app/athena:ro
+      - ./config:/app/config:ro
+      - ./docs:/app/docs
+
+volumes:
+  pgdata:
+  mongodata:
+  flocidata:

@@ -1,9 +1,9 @@
 # Pipeline configuration shared by every stage.
-# Secrets (AWS keys, passwords, SEC User-Agent) live in .env, not here.
+# Secrets (passwords, SEC User-Agent) and AWS/Floci overrides live in .env, not here.
 
 [scope]
 fsds_quarters = ["2025q4", "2026q1", "2026q2", "2026q3"]
-forms = ["10-K", "10-Q"]
+forms = ["10-K", "10-Q"]                # filings in scope for every stage (seed companyfacts subset, gold, validation); amendments excluded
 price_start_date = "2025-01-01"
 
 [sources.fsds]
@@ -13,13 +13,15 @@ files = ["sub.txt", "num.txt"]
 source_system = "postgres"
 join_keys = { cik = "int, pad to 10 digits", adsh = "accession number" }
 
-[sources.edgar]
-name = "SEC EDGAR Submissions API"
-url_template = "https://data.sec.gov/submissions/CIK{cik10}.json"
-ticker_map_url = "https://www.sec.gov/files/company_tickers_exchange.json"
-max_requests_per_sec = 5
+# Dataset 2 of pair #2: EDGAR companyfacts API (every XBRL fact a company has filed, one JSON per company).
+# Seeded from the SEC's bulk companyfacts.zip (one request), subset to the CIKs with an in-scope FSDS 10-K/10-Q.
+[sources.companyfacts]
+name = "SEC EDGAR companyfacts API"
+url_template = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik10}.json"
+bulk_url = "https://www.sec.gov/Archives/edgar/daily-index/xbrl/companyfacts.zip"
+archive = "companyfacts.zip"
 source_system = "mongo"
-join_keys = { cik = "10-digit zero-padded string", tickers = "array, joins to stooq" }
+join_keys = { cik = "integer in the JSON; 10-digit zero-padded in the file name / _id", accn = "accession number = fsds_sub.adsh" }
 
 [sources.stooq]
 name = "Stooq U.S. Daily Prices"
@@ -27,15 +29,215 @@ download_page = "https://stooq.com/db/h/"
 archive = "d_us_txt.zip"
 include_dirs = ["nasdaq stocks", "nyse stocks", "nysemkt stocks"]
 source_system = "postgres"
-join_keys = { ticker = "strip .US suffix, uppercase, . and / -> -" }
+join_keys = { ticker = "strip .US suffix, uppercase, . and / -> -; joins to the ticker derived from fsds_sub.instance" }
+# Listing exchange = the Stooq folder a ticker's file sits in (silver.stooq_prices.source_file).
+exchange_by_dir = { "nasdaq stocks" = "Nasdaq", "nyse stocks" = "NYSE", "nysemkt stocks" = "NYSE MKT" }
 
-[s3]
-seed_prefix = "seed"
-raw_prefix = "raw"          # raw/<dataset>/<YYYY-MM-DD>/
-warehouse_prefix = "warehouse"
+[paths]
+seed_dir = "data/seed"      # one-time source downloads (git-ignored), mounted into bootstrap
+
+# Bronze layer: raw, untransformed extracts in S3 (Floci, the local AWS emulator), s3://<bucket>/<raw_prefix>/<dataset>/<YYYY-MM-DD>/
+[bronze]
+bucket = "ds4300-lake"     # default only; S3_BUCKET in .env overrides it
+raw_prefix = "raw"
+rows_per_part = 1_000_000   # Parquet rows per part file (Postgres datasets)
+docs_per_part = 75          # JSON documents per part file (Mongo): companyfacts docs average ~2 MB -> ~150 MB parts
+
+[bronze.datasets]
+fsds_sub = { source = "postgres", object = "fsds.sub" }
+fsds_num = { source = "postgres", object = "fsds.num" }
+stooq_prices = { source = "postgres", object = "prices.daily" }
+edgar_companyfacts = { source = "mongo", object = "edgar.companyfacts" }
+
+# Silver layer: cleaned, typed Iceberg tables (Step 4), written by spark/jobs/silver.py.
+# Target: Floci (local AWS emulator) S3 + Glue Data Catalog (Glue database = namespace), for Athena in Step 7.
+# Endpoint/credentials come from the AWS_* env vars in docker-compose.yml. catalog_type "hadoop" (metadata
+# files on S3, no Glue) is only for testing against a store without Glue; ICEBERG_CATALOG_TYPE overrides it.
+[silver]
+catalog = "lake"                       # Spark catalog name: tables are lake.<namespace>.<table>
+catalog_type = "glue"                  # "glue" (AWS target) or "hadoop" (local test only)
+namespace = "silver"                   # Glue database name
+warehouse_prefix = "warehouse"         # Iceberg warehouse = s3://<S3_BUCKET or [bronze].bucket>/warehouse/
+counts_file = "docs/step4_cleaning_counts"  # .json + .md written by the job
+# Tables of the earlier design (EDGAR submissions API), dropped from the catalog (DROP TABLE ... PURGE) on every run.
+dropped_tables = ["edgar_companies", "edgar_company_tickers", "edgar_former_names", "edgar_filings"]
+
+# silver.companyfacts_facts = one row per fact value. All 6,027 documents hold 79.3M values (2009-2026); only values
+# filed on/after min_filed are exploded into the table (14.3M), the rest are counted as filtered (exploded = kept +
+# filtered). 2025-01-01 = [scope].price_start_date: covers every FSDS filing in scope (2025q4-2026q3) plus 9 months
+# before it. taxonomies = [] keeps every taxonomy (dei + us-gaap are 99.6% of the values, so filtering them saves ~nothing).
+[silver.companyfacts]
+min_filed = "2025-01-01"
+taxonomies = []
+
+# Ticker derived from fsds_sub.instance (the XBRL instance file name, e.g. "aapl-20250927_htm.xml", "bfb-20260430_htm.xml"):
+# text before the first '-' or '_', a trailing 8-digit date removed ("main20260331_10q_htm.xml" -> "main"), uppercased.
+[silver.instance_ticker]
+separators = "-_"
+strip_trailing_date = true
 
 [financial_tags]
 revenue = ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax"]
 net_income = ["NetIncomeLoss"]
 eps_diluted = ["EarningsPerShareDiluted"]
 diluted_shares = ["WeightedAverageNumberOfDilutedSharesOutstanding", "CommonStockSharesOutstanding"]
+# Cover-page shares outstanding from companyfacts (taxonomy, tag, unit), matched to a filing by accn = adsh.
+cover_shares = { taxonomy = "dei", tag = "EntityCommonStockSharesOutstanding", unit = "shares" }
+
+# Industry labels for fsds_sub.sic (4-digit SIC). sic_major_group = the 2-digit major group (floor(sic / 100)), named
+# per the SIC manual's major-group list; sic_division = the range of major groups (SIC divisions A-J).
+[industry.sic_major_groups]
+"01" = "Agricultural Production - Crops"
+"02" = "Agricultural Production - Livestock & Animal Specialties"
+"07" = "Agricultural Services"
+"08" = "Forestry"
+"09" = "Fishing, Hunting & Trapping"
+"10" = "Metal Mining"
+"12" = "Coal Mining"
+"13" = "Oil & Gas Extraction"
+"14" = "Mining & Quarrying of Nonmetallic Minerals"
+"15" = "Building Construction - General Contractors"
+"16" = "Heavy Construction other than Building"
+"17" = "Construction - Special Trade Contractors"
+"20" = "Food & Kindred Products"
+"21" = "Tobacco Products"
+"22" = "Textile Mill Products"
+"23" = "Apparel & Other Finished Fabric Products"
+"24" = "Lumber & Wood Products"
+"25" = "Furniture & Fixtures"
+"26" = "Paper & Allied Products"
+"27" = "Printing, Publishing & Allied Industries"
+"28" = "Chemicals & Allied Products"
+"29" = "Petroleum Refining & Related Industries"
+"30" = "Rubber & Miscellaneous Plastics Products"
+"31" = "Leather & Leather Products"
+"32" = "Stone, Clay, Glass & Concrete Products"
+"33" = "Primary Metal Industries"
+"34" = "Fabricated Metal Products"
+"35" = "Industrial & Commercial Machinery & Computer Equipment"
+"36" = "Electronic & Other Electrical Equipment"
+"37" = "Transportation Equipment"
+"38" = "Measuring, Analyzing & Controlling Instruments; Medical & Optical Goods"
+"39" = "Miscellaneous Manufacturing Industries"
+"40" = "Railroad Transportation"
+"41" = "Local & Suburban Transit"
+"42" = "Motor Freight Transportation & Warehousing"
+"43" = "United States Postal Service"
+"44" = "Water Transportation"
+"45" = "Transportation by Air"
+"46" = "Pipelines, except Natural Gas"
+"47" = "Transportation Services"
+"48" = "Communications"
+"49" = "Electric, Gas & Sanitary Services"
+"50" = "Wholesale Trade - Durable Goods"
+"51" = "Wholesale Trade - Nondurable Goods"
+"52" = "Building Materials, Hardware & Garden Supply Dealers"
+"53" = "General Merchandise Stores"
+"54" = "Food Stores"
+"55" = "Automotive Dealers & Gasoline Service Stations"
+"56" = "Apparel & Accessory Stores"
+"57" = "Home Furniture, Furnishings & Equipment Stores"
+"58" = "Eating & Drinking Places"
+"59" = "Miscellaneous Retail"
+"60" = "Depository Institutions"
+"61" = "Non-depository Credit Institutions"
+"62" = "Security & Commodity Brokers, Dealers & Exchanges"
+"63" = "Insurance Carriers"
+"64" = "Insurance Agents, Brokers & Service"
+"65" = "Real Estate"
+"67" = "Holding & Other Investment Offices"
+"70" = "Hotels & Other Lodging Places"
+"72" = "Personal Services"
+"73" = "Business Services"
+"75" = "Automotive Repair, Services & Parking"
+"76" = "Miscellaneous Repair Services"
+"78" = "Motion Pictures"
+"79" = "Amusement & Recreation Services"
+"80" = "Health Services"
+"81" = "Legal Services"
+"82" = "Educational Services"
+"83" = "Social Services"
+"84" = "Museums, Art Galleries & Gardens"
+"86" = "Membership Organizations"
+"87" = "Engineering, Accounting, Research & Management Services"
+"88" = "Private Households"
+"89" = "Miscellaneous Services"
+"91" = "Executive, Legislative & General Government"
+"92" = "Justice, Public Order & Safety"
+"93" = "Public Finance, Taxation & Monetary Policy"
+"94" = "Administration of Human Resource Programs"
+"95" = "Administration of Environmental Quality & Housing Programs"
+"96" = "Administration of Economic Programs"
+"97" = "National Security & International Affairs"
+"99" = "Nonclassifiable Establishments"
+
+[industry]
+sic_divisions = [[1, 9, "Agriculture, Forestry & Fishing"], [10, 14, "Mining"], [15, 17, "Construction"],
+                 [20, 39, "Manufacturing"], [40, 49, "Transportation, Communications & Utilities"],
+                 [50, 51, "Wholesale Trade"], [52, 59, "Retail Trade"], [60, 67, "Finance, Insurance & Real Estate"],
+                 [70, 89, "Services"], [91, 97, "Public Administration"], [99, 99, "Nonclassifiable"]]
+
+# Gold layer: curated, integrated Iceberg tables (Step 5), written by spark/jobs/gold.py.
+# Same catalog/warehouse as [silver]; Glue database = namespace.
+[gold]
+namespace = "gold"
+# Filings in scope = [scope].forms (originals only; amendments 10-K/A, 10-Q/A excluded). Period length per form:
+qtrs_by_form = { "10-K" = 4, "10-Q" = 1 }   # fsds_num.qtrs of the current-period flow facts (annual / quarterly)
+return_horizons = [1, 5, 30]           # trading days on/after the reaction date
+# Reaction date: EDGAR acceptance time (fsds_sub.accepted, US Eastern wall-clock) before the close -> that day,
+# at/after the close -> the next calendar day (returns then start at the next trading day's close).
+market_close_et = "16:00"
+prior_year_tolerance_days = 7          # prior-year ddate = period - 12 months +/- this (52/53-week years)
+max_price_gap_days = 7                 # base close must be <= 7 calendar days before the reaction date, day-1 close <= 7 days after
+# A horizon's return is NULL if base_price_date -> day-k date spans more calendar days than this (trading halt / gap)
+return_window_max_days = { "1" = 7, "5" = 14, "30" = 60 }
+pe_min = 1.0                           # P/E below this or above pe_max is flagged pe_extreme (kept, not dropped)
+pe_max = 1000
+ps_max = 100                           # P/S above this or below ps_min is flagged ps_extreme (kept, not dropped)
+ps_min = 0.01
+shares_scale_tolerance = 0.25          # share count rescaled x1e3/x1e6 only if shares x EPS then matches net income within 25%
+# Split check (Stooq prices are split-adjusted, 10-K EPS/shares are as filed). Ratio r = the same share-count fact
+# (tag, ddate, qtrs) as re-reported in the company's latest later filing / as reported in the 10-K. r within
+# +/- split_tolerance of k or 1/k -> split, EPS / k and shares x k before P/E, P/S, market cap.
+split_factors = [1.5, 2, 3, 4, 5, 6, 8, 10, 15, 20, 25, 30, 40, 50, 100]
+split_tolerance = 0.05
+# Without a common fact, the fallback compares the later filing's current share count with the 10-K's. Share
+# issuance and mergers look like splits there (76% false positives where both tests apply), so by default a
+# fallback match is only flagged (split_unconfirmed), not applied. true = apply it too.
+split_fallback_restate = false
+examples_per_bucket = 3                # example keys per join-failure bucket in the counts file
+counts_file = "docs/step5_join_counts" # .json + .md written by the job
+# size_bucket from market cap (price x cover-page shares, fallback FSDS share count): small < small_max <= mid < large_min <= large
+size_small_max = 2e9
+size_large_min = 10e9
+
+# Step 6: validation (spark/jobs/validate.py, run by the `validate` service). The traced records are fixed here
+# (by accession number) so every rerun, including the final full run, traces the same filings.
+[validation]
+counts_file = "docs/step6_validation"  # .json + .md: count reconciliation + key checks
+traces_file = "docs/step6_traces"      # .json + .md: hop-by-hop traces (spark/jobs/trace_records.py)
+
+[[validation.traces]]
+label = "Apple FY2025 10-K → gold.company_valuation"
+adsh = "0000320193-25-000079"
+gold_table = "company_valuation"
+why = "Large-cap 10-K: P/E and P/S inputs (diluted EPS, revenue) from fsds_num, cover-page shares outstanding from companyfacts (dei:EntityCommonStockSharesOutstanding for this accn) for the market cap and size bucket, and the first close on/after the reaction date (accepted 06:01 ET, pre-market, so the same day)."
+
+[[validation.traces]]
+label = "Microsoft FY2026 Q3 10-Q → gold.filing_returns"
+adsh = "0001193125-26-191507"
+gold_table = "filing_returns"
+why = "Quarterly filing: revenue and net income for the quarter and the same quarter a year earlier, and the Stooq closes behind ret_1d/5d/30d. The adsh prefix is the filing agent's CIK, not Microsoft's, so the cik join must come from fsds_sub; the companyfacts shares fact is matched on accn = adsh within cik 0000789019."
+
+[[validation.traces]]
+label = "Brown-Forman FY2026 10-K (ticker BF-B) → gold.company_valuation"
+adsh = "0000014693-26-000024"
+gold_table = "company_valuation"
+why = "Edge case: the instance file 'bfb-20260430_htm.xml' gives the prefix 'BFB', which is not a Stooq ticker; only after removing Stooq's class separator ('BF-B' -> 'BFB') does it match BF-B. Also a short CIK (14693) that must be zero-padded to '0000014693' to match the companyfacts document, and a dual-class company with no company-level cover-page share count."
+
+# Step 7: Athena (Floci) saved queries over the gold tables. SQL lives in athena/queries/*.sql.
+[serve]
+database = "gold"
+tables = ["filing_returns", "company_valuation"]
+results_prefix = "athena-results"
+query_timeout_seconds = 300

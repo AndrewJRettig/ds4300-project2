@@ -1,0 +1,630 @@
+{
+  "reconciliation": [
+    {
+      "dataset": "fsds_sub",
+      "hop": "Step 2 baseline \u2192 source now",
+      "from": "postgres `fsds.sub` (baseline)",
+      "from_rows": 26703,
+      "to": "postgres `fsds.sub` (live count)",
+      "to_rows": 26703,
+      "difference": 0,
+      "explanation": "unchanged since bootstrap",
+      "status": "PASS"
+    },
+    {
+      "dataset": "fsds_sub",
+      "hop": "source \u2192 bronze (extract)",
+      "from": "postgres `fsds.sub` at extract",
+      "from_rows": 26703,
+      "to": "manifest `s3://ds4300-lake/raw/fsds_sub/2026-12-11/`",
+      "to_rows": 26703,
+      "difference": 0,
+      "explanation": "copied unchanged (parquet, 1 file(s), load date 2026-12-11)",
+      "status": "PASS"
+    },
+    {
+      "dataset": "fsds_sub",
+      "hop": "bronze manifest \u2192 bronze files read back",
+      "from": "manifest total_rows",
+      "from_rows": 26703,
+      "to": "rows read from the 1 file(s) the manifest lists under s3://ds4300-lake/raw/fsds_sub/2026-12-11/",
+      "to_rows": 26703,
+      "difference": 0,
+      "explanation": "every file listed in the manifest is present and complete",
+      "status": "PASS"
+    },
+    {
+      "dataset": "fsds_sub",
+      "hop": "bronze \u2192 silver.fsds_sub",
+      "from": "bronze rows",
+      "from_rows": 26703,
+      "to": "`silver.fsds_sub`",
+      "to_rows": 26703,
+      "difference": 0,
+      "explanation": "0 exact duplicate raw rows (recounted here on the bronze strings = step4's 0); 0 rows collapsed after typing; 0 rows sharing a natural key `adsh` kept and flagged `is_duplicate`",
+      "status": "PASS"
+    },
+    {
+      "dataset": "fsds_num",
+      "hop": "Step 2 baseline \u2192 source now",
+      "from": "postgres `fsds.num` (baseline)",
+      "from_rows": 15038040,
+      "to": "postgres `fsds.num` (live count)",
+      "to_rows": 15038040,
+      "difference": 0,
+      "explanation": "unchanged since bootstrap",
+      "status": "PASS"
+    },
+    {
+      "dataset": "fsds_num",
+      "hop": "source \u2192 bronze (extract)",
+      "from": "postgres `fsds.num` at extract",
+      "from_rows": 15038040,
+      "to": "manifest `s3://ds4300-lake/raw/fsds_num/2026-12-11/`",
+      "to_rows": 15038040,
+      "difference": 0,
+      "explanation": "copied unchanged (parquet, 16 file(s), load date 2026-12-11)",
+      "status": "PASS"
+    },
+    {
+      "dataset": "fsds_num",
+      "hop": "bronze manifest \u2192 bronze files read back",
+      "from": "manifest total_rows",
+      "from_rows": 15038040,
+      "to": "rows read from the 16 file(s) the manifest lists under s3://ds4300-lake/raw/fsds_num/2026-12-11/",
+      "to_rows": 15038040,
+      "difference": 0,
+      "explanation": "every file listed in the manifest is present and complete",
+      "status": "PASS"
+    },
+    {
+      "dataset": "fsds_num",
+      "hop": "bronze \u2192 silver.fsds_num",
+      "from": "bronze rows",
+      "from_rows": 15038040,
+      "to": "`silver.fsds_num`",
+      "to_rows": 15038037,
+      "difference": -3,
+      "explanation": "3 exact duplicate raw rows (recounted here on the bronze strings = step4's 3); 0 rows collapsed after typing; 252 rows sharing a natural key `adsh, tag, version, ddate, qtrs, uom, segments, coreg` kept and flagged `is_duplicate`",
+      "status": "PASS"
+    },
+    {
+      "dataset": "stooq_prices",
+      "hop": "Step 2 baseline \u2192 source now",
+      "from": "postgres `prices.daily` (baseline)",
+      "from_rows": 3573628,
+      "to": "postgres `prices.daily` (live count)",
+      "to_rows": 3573628,
+      "difference": 0,
+      "explanation": "unchanged since bootstrap",
+      "status": "PASS"
+    },
+    {
+      "dataset": "stooq_prices",
+      "hop": "source \u2192 bronze (extract)",
+      "from": "postgres `prices.daily` at extract",
+      "from_rows": 3573628,
+      "to": "manifest `s3://ds4300-lake/raw/stooq_prices/2026-12-11/`",
+      "to_rows": 3573628,
+      "difference": 0,
+      "explanation": "copied unchanged (parquet, 4 file(s), load date 2026-12-11)",
+      "status": "PASS"
+    },
+    {
+      "dataset": "stooq_prices",
+      "hop": "bronze manifest \u2192 bronze files read back",
+      "from": "manifest total_rows",
+      "from_rows": 3573628,
+      "to": "rows read from the 4 file(s) the manifest lists under s3://ds4300-lake/raw/stooq_prices/2026-12-11/",
+      "to_rows": 3573628,
+      "difference": 0,
+      "explanation": "every file listed in the manifest is present and complete",
+      "status": "PASS"
+    },
+    {
+      "dataset": "stooq_prices",
+      "hop": "bronze \u2192 silver.stooq_prices",
+      "from": "bronze rows",
+      "from_rows": 3573628,
+      "to": "`silver.stooq_prices`",
+      "to_rows": 3573628,
+      "difference": 0,
+      "explanation": "0 exact duplicate raw rows (recounted here on the bronze strings = step4's 0); 0 rows collapsed after typing; 0 rows sharing a natural key `ticker, trade_date` kept and flagged `is_duplicate`",
+      "status": "PASS"
+    },
+    {
+      "dataset": "edgar_companyfacts",
+      "hop": "Step 2 baseline \u2192 source now",
+      "from": "mongo `edgar.companyfacts` (baseline)",
+      "from_rows": 6027,
+      "to": "mongo `edgar.companyfacts` (live count)",
+      "to_rows": 6027,
+      "difference": 0,
+      "explanation": "unchanged since bootstrap",
+      "status": "PASS"
+    },
+    {
+      "dataset": "edgar_companyfacts",
+      "hop": "source \u2192 bronze (extract)",
+      "from": "mongo `edgar.companyfacts` at extract",
+      "from_rows": 6027,
+      "to": "manifest `s3://ds4300-lake/raw/edgar_companyfacts/2026-12-11/`",
+      "to_rows": 6027,
+      "difference": 0,
+      "explanation": "copied unchanged (jsonl, 81 file(s), load date 2026-12-11)",
+      "status": "PASS"
+    },
+    {
+      "dataset": "edgar_companyfacts",
+      "hop": "bronze manifest \u2192 bronze files read back",
+      "from": "manifest total_rows",
+      "from_rows": 6027,
+      "to": "documents read from the 81 file(s) the manifest lists under s3://ds4300-lake/raw/edgar_companyfacts/2026-12-11/",
+      "to_rows": 6027,
+      "difference": 0,
+      "explanation": "every file listed in the manifest is present and complete",
+      "status": "PASS"
+    },
+    {
+      "dataset": "edgar_companyfacts",
+      "hop": "bronze \u2192 silver.companyfacts_companies",
+      "from": "bronze documents",
+      "from_rows": 6027,
+      "to": "`silver.companyfacts_companies`",
+      "to_rows": 6027,
+      "difference": 0,
+      "explanation": "one row per document (CIK) with its taxonomy/tag/fact-value counts; 0 exact duplicate raw rows (recounted here on the bronze strings = step4's 0); 0 rows collapsed after typing; 0 key-duplicate rows flagged",
+      "status": "PASS"
+    },
+    {
+      "dataset": "edgar_companyfacts",
+      "hop": "bronze \u2192 silver.companyfacts_facts",
+      "from": "6,027 documents \u2192 79,272,079 fact values, \u221265,016,010 filed before 2025-01-01 = values in scope",
+      "from_rows": 14256069,
+      "to": "`silver.companyfacts_facts`",
+      "to_rows": 14256069,
+      "difference": 0,
+      "explanation": "`facts.<taxonomy>.<tag>.units.<unit>[]` exploded: one row per fact value; 79,272,079 values = 65,016,010 filtered ([silver.companyfacts].min_filed) + 14,256,069 exploded; 0 exact duplicate raw rows (recounted here on the bronze strings = step4's 0); 0 rows collapsed after typing; 0 key-duplicate rows flagged",
+      "status": "PASS"
+    },
+    {
+      "dataset": "fsds_sub",
+      "hop": "silver.fsds_sub \u2192 filings in scope",
+      "from": "`silver.fsds_sub`",
+      "from_rows": 26703,
+      "to": "distinct adsh with form in ['10-K', '10-Q']",
+      "to_rows": 22363,
+      "difference": -4340,
+      "explanation": "4,340 filings are other forms (amendments and non-10-K/10-Q forms; top: 20-F 1,073, 11-K 778, 6-K 726, S-1 291, S-1/A 247, 10-Q/A 187)",
+      "status": "PASS"
+    },
+    {
+      "dataset": "fsds_sub",
+      "hop": "filings in scope \u2192 gold.filing_returns",
+      "from": "in-scope filings",
+      "from_rows": 22363,
+      "to": "`gold.filing_returns`",
+      "to_rows": 13394,
+      "difference": -8969,
+      "explanation": "\u22121 filings whose CIK has no companyfacts document (no XBRL facts at the SEC), \u22128,968 filings whose company's instance prefixes match no Stooq ticker (or lost a shared ticker); expected 13,394. Ticker derivation re-done here; step5 join counts agree",
+      "status": "PASS"
+    },
+    {
+      "dataset": "fsds_sub",
+      "hop": "gold.filing_returns \u2192 gold.company_valuation",
+      "from": "`gold.filing_returns` (3,407 distinct cik)",
+      "from_rows": 13394,
+      "to": "`gold.company_valuation`",
+      "to_rows": 3322,
+      "difference": -10072,
+      "explanation": "one row per company (latest 10-K) instead of per filing: 3,407 companies, \u221285 with only 10-Qs in scope (step5: 85); expected 3,322",
+      "status": "PASS"
+    },
+    {
+      "dataset": "edgar_companyfacts",
+      "hop": "silver.companyfacts_companies \u2192 gold (distinct cik)",
+      "from": "`silver.companyfacts_companies`",
+      "from_rows": 6027,
+      "to": "distinct cik in `gold.filing_returns`",
+      "to_rows": 3407,
+      "difference": -2620,
+      "explanation": "\u22120 with no in-scope 10-K/10-Q, \u22122,620 whose instance prefixes match no Stooq ticker (or lost a shared ticker); expected 3,407; gold (cik, ticker) pairs that differ from the re-derived ticker: 0",
+      "status": "PASS"
+    },
+    {
+      "dataset": "edgar_companyfacts",
+      "hop": "silver.companyfacts_facts \u2192 gold (cover-page shares)",
+      "from": "`silver.companyfacts_facts`",
+      "from_rows": 14256069,
+      "to": "`gold.filing_returns` rows with shares_source = companyfacts_cover",
+      "to_rows": 11507,
+      "difference": -14244562,
+      "explanation": "looked up, not carried: 38,459 dei:EntityCommonStockSharesOutstanding rows in silver; 11,507 gold filings have one for their (cik, accn), 11,507 use it (the rest had conflicting values at the latest date)",
+      "status": "INFO"
+    },
+    {
+      "dataset": "fsds_num",
+      "hop": "silver.fsds_num \u2192 gold (facts as columns)",
+      "from": "`silver.fsds_num`",
+      "from_rows": 15038037,
+      "to": "company-level facts with a configured tag for gold filings",
+      "to_rows": 177051,
+      "difference": -14860986,
+      "explanation": "aggregated, not carried row-for-row: the matching current-period/prior-year facts become revenue_*, net_income_*, eps_diluted and diluted_shares columns of the gold rows",
+      "status": "INFO"
+    },
+    {
+      "dataset": "stooq_prices",
+      "hop": "silver.stooq_prices \u2192 gold (price lookups)",
+      "from": "`silver.stooq_prices`",
+      "from_rows": 3573628,
+      "to": "distinct tickers in `gold.filing_returns`",
+      "to_rows": 3407,
+      "difference": -3570221,
+      "explanation": "looked up, not carried: 9,506 tickers in silver; each gold row reads the last close before the filing's reaction date and the closes on trading days [1, 5, 30] from it",
+      "status": "INFO"
+    }
+  ],
+  "summary": [
+    {
+      "dataset": "fsds_sub",
+      "source": 26703,
+      "bronze": 26703,
+      "silver": {
+        "fsds_sub": 26703
+      },
+      "gold": {
+        "filing_returns": 13394,
+        "company_valuation": 3322
+      }
+    },
+    {
+      "dataset": "fsds_num",
+      "source": 15038040,
+      "bronze": 15038040,
+      "silver": {
+        "fsds_num": 15038037
+      },
+      "gold": {
+        "facts used (pivoted to columns)": 177051
+      }
+    },
+    {
+      "dataset": "stooq_prices",
+      "source": 3573628,
+      "bronze": 3573628,
+      "silver": {
+        "stooq_prices": 3573628
+      },
+      "gold": {
+        "tickers used (price lookups)": 3407
+      }
+    },
+    {
+      "dataset": "edgar_companyfacts",
+      "source": 6027,
+      "bronze": 6027,
+      "silver": {
+        "companyfacts_companies": 6027,
+        "companyfacts_facts": 14256069
+      },
+      "gold": {
+        "companies in filing_returns": 3407,
+        "companies in company_valuation": 3322,
+        "filings using cover-page shares": 11507
+      }
+    }
+  ],
+  "key_checks": [
+    {
+      "table": "gold.filing_returns",
+      "rows": 13394,
+      "not_null": {
+        "adsh": 0,
+        "cik": 0,
+        "ticker": 0,
+        "form": 0,
+        "filed": 0
+      },
+      "status": "PASS",
+      "note": "",
+      "format": {
+        "column": "cik",
+        "regex": "^\\d{10}$",
+        "violations": 0
+      },
+      "unique_key": [
+        "adsh"
+      ],
+      "duplicate_keys": 0,
+      "duplicate_rows": 0,
+      "unique": true
+    },
+    {
+      "table": "gold.company_valuation",
+      "rows": 3322,
+      "not_null": {
+        "cik": 0,
+        "ticker": 0,
+        "adsh": 0,
+        "filed": 0
+      },
+      "status": "PASS",
+      "note": "",
+      "format": {
+        "column": "cik",
+        "regex": "^\\d{10}$",
+        "violations": 0
+      },
+      "unique_key": [
+        "cik"
+      ],
+      "duplicate_keys": 0,
+      "duplicate_rows": 0,
+      "unique": true
+    },
+    {
+      "table": "gold.company_valuation (adsh)",
+      "rows": 3322,
+      "not_null": {},
+      "status": "PASS",
+      "note": "",
+      "unique_key": [
+        "adsh"
+      ],
+      "duplicate_keys": 0,
+      "duplicate_rows": 0,
+      "unique": true
+    },
+    {
+      "table": "silver.fsds_sub",
+      "rows": 26703,
+      "not_null": {
+        "adsh": 0,
+        "cik": 0
+      },
+      "status": "PASS",
+      "note": "",
+      "format": {
+        "column": "cik",
+        "regex": "^\\d{10}$",
+        "violations": 0
+      },
+      "unique_key": [
+        "adsh"
+      ],
+      "duplicate_keys": 0,
+      "duplicate_rows": 0,
+      "unique": true
+    },
+    {
+      "table": "silver.fsds_num",
+      "rows": 15038037,
+      "not_null": {
+        "adsh": 0,
+        "tag": 0,
+        "version": 0,
+        "ddate": 0,
+        "qtrs": 0,
+        "uom": 0
+      },
+      "status": "WARN",
+      "note": "not unique by design: 252 rows share a key and are flagged `is_duplicate` in silver (= step4 count); gold resolves them",
+      "unique_key": [
+        "adsh",
+        "tag",
+        "version",
+        "ddate",
+        "qtrs",
+        "uom",
+        "segments",
+        "coreg"
+      ],
+      "duplicate_keys": 126,
+      "duplicate_rows": 252,
+      "unique": false
+    },
+    {
+      "table": "silver.companyfacts_companies",
+      "rows": 6027,
+      "not_null": {
+        "cik": 0
+      },
+      "status": "PASS",
+      "note": "",
+      "format": {
+        "column": "cik",
+        "regex": "^\\d{10}$",
+        "violations": 0
+      },
+      "unique_key": [
+        "cik"
+      ],
+      "duplicate_keys": 0,
+      "duplicate_rows": 0,
+      "unique": true
+    },
+    {
+      "table": "silver.companyfacts_facts",
+      "rows": 14256069,
+      "not_null": {
+        "cik": 0,
+        "taxonomy": 0,
+        "tag": 0,
+        "unit": 0,
+        "accn": 0,
+        "period_end": 0
+      },
+      "status": "PASS",
+      "note": "",
+      "format": {
+        "column": "cik",
+        "regex": "^\\d{10}$",
+        "violations": 0
+      },
+      "unique_key": [
+        "cik",
+        "taxonomy",
+        "tag",
+        "unit",
+        "accn",
+        "period_start",
+        "period_end"
+      ],
+      "duplicate_keys": 0,
+      "duplicate_rows": 0,
+      "unique": true
+    },
+    {
+      "table": "silver.stooq_prices",
+      "rows": 3573628,
+      "not_null": {
+        "ticker": 0,
+        "trade_date": 0
+      },
+      "status": "PASS",
+      "note": "",
+      "unique_key": [
+        "ticker",
+        "trade_date"
+      ],
+      "duplicate_keys": 0,
+      "duplicate_rows": 0,
+      "unique": true
+    },
+    {
+      "table": "gold.filing_returns.adsh \u2286 silver.fsds_sub.adsh",
+      "rows": null,
+      "referential": [
+        "adsh"
+      ],
+      "missing": 0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "table": "gold.filing_returns.cik \u2286 silver.companyfacts_companies.cik",
+      "rows": null,
+      "referential": [
+        "cik"
+      ],
+      "missing": 0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "table": "gold.company_valuation.cik \u2286 silver.companyfacts_companies.cik",
+      "rows": null,
+      "referential": [
+        "cik"
+      ],
+      "missing": 0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "table": "gold.filing_returns.ticker \u2286 silver.stooq_prices.ticker",
+      "rows": null,
+      "referential": [
+        "ticker"
+      ],
+      "missing": 0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "table": "gold.company_valuation.ticker \u2286 silver.stooq_prices.ticker",
+      "rows": null,
+      "referential": [
+        "ticker"
+      ],
+      "missing": 0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "table": "gold.filing_returns (cik, adsh, cover_shares) \u2286 silver.companyfacts_facts cover-page facts",
+      "rows": null,
+      "referential": [
+        "cik",
+        "adsh",
+        "cover_shares"
+      ],
+      "missing": 0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "table": "gold.company_valuation (cik, adsh) \u2286 gold.filing_returns 10-Ks",
+      "rows": null,
+      "referential": [
+        "cik",
+        "adsh"
+      ],
+      "missing": 0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "table": "silver.fsds_num.adsh \u2286 silver.fsds_sub.adsh",
+      "rows": null,
+      "referential": [
+        "adsh"
+      ],
+      "missing": 0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "table": "silver.companyfacts_facts.cik \u2286 silver.companyfacts_companies.cik",
+      "rows": null,
+      "referential": [
+        "cik"
+      ],
+      "missing": 0,
+      "status": "PASS",
+      "note": ""
+    }
+  ],
+  "traces": [
+    {
+      "label": "Apple FY2025 10-K \u2192 gold.company_valuation",
+      "adsh": "0000320193-25-000079",
+      "cik": "0000320193",
+      "ticker": "AAPL",
+      "gold_table": "company_valuation",
+      "status": "PASS",
+      "checks": 59,
+      "checks_matched": 59
+    },
+    {
+      "label": "Microsoft FY2026 Q3 10-Q \u2192 gold.filing_returns",
+      "adsh": "0001193125-26-191507",
+      "cik": "0000789019",
+      "ticker": "MSFT",
+      "gold_table": "filing_returns",
+      "status": "PASS",
+      "checks": 27,
+      "checks_matched": 27
+    },
+    {
+      "label": "Brown-Forman FY2026 10-K (ticker BF-B) \u2192 gold.company_valuation",
+      "adsh": "0000014693-26-000024",
+      "cik": "0000014693",
+      "ticker": "BF-B",
+      "gold_table": "company_valuation",
+      "status": "PASS",
+      "checks": 59,
+      "checks_matched": 59
+    }
+  ],
+  "failures": [],
+  "inputs": {
+    "step2_generated_at": "2026-12-11T19:34:35+00:00",
+    "step4_generated_at": "2026-12-11T19:45:17+00:00",
+    "step5_generated_at": "2026-12-11T19:46:15+00:00"
+  },
+  "generated_at": "2026-12-11T19:52:03+00:00",
+  "runtime_seconds": 338.4,
+  "passed": true
+}

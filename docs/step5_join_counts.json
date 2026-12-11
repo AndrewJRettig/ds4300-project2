@@ -1,0 +1,1303 @@
+{
+  "funnel": [
+    {
+      "step": "fsds_sub filings with form in ['10-K', '10-Q'] (amendments excluded)",
+      "filings": 22363,
+      "distinct_ciks": 6028
+    },
+    {
+      "step": "... whose CIK has a companyfacts document",
+      "filings": 22362,
+      "distinct_ciks": 6027
+    },
+    {
+      "step": "... whose company has a derived Stooq ticker (filing_returns grain)",
+      "filings": 13394,
+      "distinct_ciks": 3407
+    },
+    {
+      "step": "... in gold.filing_returns with every return horizon populated",
+      "filings": 13273,
+      "distinct_ciks": 3388
+    },
+    {
+      "step": "... and growth_bucket != insufficient_data (usable for Q1)",
+      "filings": 9352,
+      "distinct_ciks": 2479
+    }
+  ],
+  "join_failures": [
+    {
+      "side": "fsds_sub",
+      "bucket": "in-scope filings whose CIK has no companyfacts document",
+      "count": 1,
+      "unit": "filings",
+      "reason": "The SEC's bulk companyfacts.zip has no document for this CIK: the company has no XBRL financial data in the API (listed in data/seed/edgar/companyfacts_missing_ciks.txt when the seed was built). Gold requires a companyfacts document (name, cover-page shares), so these filings are left out.",
+      "examples": [
+        {
+          "cik": "0001953940",
+          "fsds_name": "BLACKSTONE PRIVATE EQUITY STRATEGIES FUND (TE) L.P.",
+          "adsh": "0001953940-26-000007",
+          "form": "10-Q"
+        }
+      ],
+      "distinct_cik": 1
+    },
+    {
+      "side": "companyfacts_companies",
+      "bucket": "documents with no in-scope 10-K/10-Q in fsds_sub",
+      "count": 0,
+      "unit": "companies",
+      "reason": "companyfacts was subset to the CIKs with an in-scope 10-K/10-Q, so this should be 0.",
+      "examples": []
+    },
+    {
+      "side": "fsds_sub",
+      "bucket": "in-scope filings with no instance-file prefix",
+      "count": 0,
+      "unit": "filings",
+      "reason": "fsds_sub.instance is empty or starts with a separator, so no ticker can be derived.",
+      "examples": []
+    },
+    {
+      "side": "fsds_sub",
+      "bucket": "ambiguous squashed matches (several Stooq tickers without '-' equal the prefix)",
+      "count": 0,
+      "unit": "filings",
+      "reason": "The prefix equals several Stooq tickers once '-' is removed (e.g. 'ABCD' = 'AB-CD' and 'ABC-D'); the alphabetically first is used.",
+      "examples": []
+    },
+    {
+      "side": "companyfacts_companies",
+      "bucket": "companies whose instance prefixes match no Stooq ticker",
+      "count": 2541,
+      "unit": "companies",
+      "reason": "The instance file name does not start with a listed ticker: many filers (or their filing agents) name the XBRL file after the form, the CIK or an abbreviation; companies without exchange-listed common stock (debt-only issuers, funds/LPs, OTC names that Stooq does not carry) have no Stooq ticker at all. With the EDGAR submissions API this coverage was higher (it lists tickers); see the breakdown by pattern.",
+      "examples": [
+        {
+          "cik": "0000001961",
+          "fsds_name": "GEMAXEL INC",
+          "instance": "wdddq32025_htm.xml",
+          "pattern": "prefix contains digits (CIK- or filing-agent-based file name)"
+        },
+        {
+          "cik": "0000008146",
+          "fsds_name": "ASTRONOVA, INC.",
+          "instance": "alot-20260430_htm.xml",
+          "pattern": "ticker-like prefix not in Stooq (OTC/pink sheet, no listed common stock, delisted, or not the ticker)"
+        },
+        {
+          "cik": "0000008177",
+          "fsds_name": "ATLANTIC AMERICAN CORP",
+          "instance": "ef20054956_10q_htm.xml",
+          "pattern": "ticker-like prefix not in Stooq (OTC/pink sheet, no listed common stock, delisted, or not the ticker)"
+        }
+      ]
+    },
+    {
+      "side": "companyfacts_companies",
+      "bucket": "companies whose derived ticker is claimed by another CIK (tie-break lost)",
+      "count": 79,
+      "unit": "companies",
+      "reason": "Several filers use the same prefix: a parent and its subsidiary/operating partnership (LUMN: Lumen, Qwest, Level 3; QSR Inc. and LP), successor registrants (new CIK after a merger), or an unrelated filer whose name abbreviation is someone's ticker (ALL: Allstate and Alliance Laundry). The CIK with the most filings naming the ticker keeps it, then the lowest CIK.",
+      "examples": [
+        {
+          "ticker": "AB",
+          "cik": "0001109448",
+          "winner_cik": "0000825313",
+          "instance_ticker": "AB"
+        },
+        {
+          "ticker": "ACI",
+          "cik": "0002031750",
+          "winner_cik": "0001646972",
+          "instance_ticker": "ACI"
+        },
+        {
+          "ticker": "ADC",
+          "cik": "0001771910",
+          "winner_cik": "0000917251",
+          "instance_ticker": "ADC"
+        }
+      ]
+    },
+    {
+      "side": "stooq_prices",
+      "bucket": "Stooq tickers with no company",
+      "count": 6099,
+      "unit": "tickers",
+      "reason": "No in-scope filer's instance prefix names this ticker: foreign private issuers (20-F/40-F, many ADRs), closed-end funds/trusts/SPACs without 10-K/10-Q, stocks delisted before the window, and companies whose instance file is not named after their ticker, plus preferred/second share lines (a company gets one ticker).",
+      "examples": [
+        {
+          "ticker": "AAAA",
+          "exchange": "NYSE",
+          "first_trade": "2025-10-14",
+          "last_trade": "2026-12-10",
+          "status": "traded during the FSDS window"
+        },
+        {
+          "ticker": "AAAC",
+          "exchange": "NYSE",
+          "first_trade": "2026-05-13",
+          "last_trade": "2026-12-08",
+          "status": "traded during the FSDS window"
+        },
+        {
+          "ticker": "AAAD",
+          "exchange": "NYSE",
+          "first_trade": "2026-06-04",
+          "last_trade": "2026-10-16",
+          "status": "traded during the FSDS window"
+        }
+      ]
+    },
+    {
+      "side": "fsds_sub",
+      "bucket": "filings (with a companyfacts document) whose company has no Stooq ticker",
+      "count": 8968,
+      "unit": "filings",
+      "reason": "Company-level buckets above: no instance prefix matches Stooq, or the ticker went to another CIK.",
+      "examples": [
+        {
+          "cik": "0000001961",
+          "fsds_name": "GEMAXEL INC",
+          "adsh": "0000001961-26-000014",
+          "form": "10-Q",
+          "instance": "wddd10q125_htm.xml"
+        },
+        {
+          "cik": "0000001961",
+          "fsds_name": "GEMAXEL INC",
+          "adsh": "0000001961-26-000025",
+          "form": "10-Q",
+          "instance": "wdddq22025_htm.xml"
+        },
+        {
+          "cik": "0000001961",
+          "fsds_name": "GEMAXEL INC",
+          "adsh": "0000001961-26-000030",
+          "form": "10-Q",
+          "instance": "wdddq32025_htm.xml"
+        }
+      ],
+      "distinct_cik": 2620
+    },
+    {
+      "side": "companyfacts_facts",
+      "bucket": "filings with no cover-page shares fact for their accn",
+      "count": 1887,
+      "unit": "filings",
+      "reason": "No dei:EntityCommonStockSharesOutstanding (shares) value with accn = adsh in the company's companyfacts: dual-class companies report the cover-page count per class (dimensional facts are not in companyfacts), some filers omit it, and filers whose fact was later re-filed under another accession. The FSDS share count is used instead (shares_source).",
+      "examples": [
+        {
+          "adsh": "0001193125-25-253570",
+          "cik": "0001675149",
+          "ticker": "AA"
+        },
+        {
+          "adsh": "0001500217-26-000046",
+          "cik": "0001500217",
+          "ticker": "AAT"
+        },
+        {
+          "adsh": "0001559720-25-000030",
+          "cik": "0001559720",
+          "ticker": "ABNB"
+        }
+      ],
+      "distinct_cik": 567
+    },
+    {
+      "side": "companyfacts_facts",
+      "bucket": "conflicting cover-page share values excluded (same accn and date)",
+      "count": 0,
+      "unit": "filings",
+      "reason": "Two different values for the same filing and date; treated as missing rather than picked.",
+      "examples": []
+    },
+    {
+      "side": "fsds_num",
+      "bucket": "conflicting duplicate facts excluded",
+      "count": 0,
+      "unit": "facts (adsh, tag, ddate, qtrs)",
+      "reason": "Same filing/tag/period reported with different values (different taxonomy versions or a value restated in a later quarterly FSDS file). Not resolvable without the presentation file, so the fact is treated as missing rather than guessed.",
+      "examples": []
+    },
+    {
+      "side": "filing_returns",
+      "bucket": "no Stooq close before the reaction date",
+      "count": 38,
+      "unit": "filings",
+      "reason": "Ticker's Stooq history starts on/after the filing (IPO, uplisting or ticker change during the window) or the filing predates the price start date 2025-01-01.",
+      "examples": [
+        {
+          "adsh": "0001104659-25-107277",
+          "ticker": "SATS",
+          "reaction_date": "2025-11-06"
+        },
+        {
+          "adsh": "0001104659-25-110494",
+          "ticker": "NLST",
+          "reaction_date": "2025-11-13"
+        },
+        {
+          "adsh": "0001104659-25-111319",
+          "ticker": "CEPL",
+          "reaction_date": "2025-11-14"
+        }
+      ]
+    },
+    {
+      "side": "filing_returns",
+      "bucket": "stale prices around the reaction date (> 7 calendar days)",
+      "count": 10,
+      "unit": "filings",
+      "reason": "Trading halt, suspension, or gaps in the Stooq file around the filing; returns would span a much longer window than intended, so they are left NULL.",
+      "examples": [
+        {
+          "adsh": "0001104659-26-059378",
+          "ticker": "SBXE",
+          "reaction_date": "2026-05-13",
+          "d0": "2026-05-04",
+          "d1": "2026-05-21"
+        },
+        {
+          "adsh": "0001104659-26-062446",
+          "ticker": "ALOV",
+          "reaction_date": "2026-05-16",
+          "d0": "2026-04-29",
+          "d1": "2026-05-20"
+        },
+        {
+          "adsh": "0001104659-26-094851",
+          "ticker": "SBXE",
+          "reaction_date": "2026-08-13",
+          "d0": "2026-08-04",
+          "d1": "2026-08-14"
+        }
+      ]
+    },
+    {
+      "side": "filing_returns",
+      "bucket": "insufficient trading days for ret_1d",
+      "count": 0,
+      "unit": "filings",
+      "reason": "Fewer than 1 trading days between the reaction date and the end of the Stooq snapshot (2026-12-10), or the stock stopped trading/was delisted.",
+      "examples": []
+    },
+    {
+      "side": "filing_returns",
+      "bucket": "insufficient trading days for ret_5d",
+      "count": 0,
+      "unit": "filings",
+      "reason": "Fewer than 5 trading days between the reaction date and the end of the Stooq snapshot (2026-12-10), or the stock stopped trading/was delisted.",
+      "examples": []
+    },
+    {
+      "side": "filing_returns",
+      "bucket": "insufficient trading days for ret_30d",
+      "count": 12,
+      "unit": "filings",
+      "reason": "Fewer than 30 trading days between the reaction date and the end of the Stooq snapshot (2026-12-10), or the stock stopped trading/was delisted.",
+      "examples": [
+        {
+          "adsh": "0000058492-26-000430",
+          "ticker": "LEG",
+          "reaction_date": "2026-08-06"
+        },
+        {
+          "adsh": "0001102993-26-000084",
+          "ticker": "LPSN",
+          "reaction_date": "2026-08-08"
+        },
+        {
+          "adsh": "0001104659-26-092047",
+          "ticker": "RMAX",
+          "reaction_date": "2026-08-07"
+        }
+      ]
+    },
+    {
+      "side": "filing_returns",
+      "bucket": "return window too long for ret_1d (> 7 calendar days, ret_1d NULL)",
+      "count": 4,
+      "unit": "filings",
+      "reason": "Trading halt or missing days inside the window: base_price_date to the day-1 close spans more than 7 calendar days ([gold].return_window_max_days), so it is not a 1-trading-day return.",
+      "examples": [
+        {
+          "adsh": "0001104659-26-036353",
+          "ticker": "ALOV",
+          "d0": "2026-03-24",
+          "d1": "2026-04-02"
+        },
+        {
+          "adsh": "0001104659-26-061515",
+          "ticker": "CAQ",
+          "d0": "2026-05-11",
+          "d1": "2026-05-20"
+        },
+        {
+          "adsh": "0001104659-26-091130",
+          "ticker": "DIT",
+          "d0": "2026-08-04",
+          "d1": "2026-08-13"
+        }
+      ]
+    },
+    {
+      "side": "filing_returns",
+      "bucket": "return window too long for ret_5d (> 14 calendar days, ret_5d NULL)",
+      "count": 33,
+      "unit": "filings",
+      "reason": "Trading halt or missing days inside the window: base_price_date to the day-5 close spans more than 14 calendar days ([gold].return_window_max_days), so it is not a 5-trading-day return.",
+      "examples": [
+        {
+          "adsh": "0000353184-25-000126",
+          "ticker": "AIRT",
+          "d0": "2025-11-12",
+          "d5": "2025-11-28"
+        },
+        {
+          "adsh": "0001104659-25-108504",
+          "ticker": "DIT",
+          "d0": "2025-11-07",
+          "d5": "2025-11-26"
+        },
+        {
+          "adsh": "0001104659-25-110529",
+          "ticker": "EGHA",
+          "d0": "2025-11-12",
+          "d5": "2025-11-28"
+        }
+      ]
+    },
+    {
+      "side": "filing_returns",
+      "bucket": "return window too long for ret_30d (> 60 calendar days, ret_30d NULL)",
+      "count": 59,
+      "unit": "filings",
+      "reason": "Trading halt or missing days inside the window: base_price_date to the day-30 close spans more than 60 calendar days ([gold].return_window_max_days), so it is not a 30-trading-day return.",
+      "examples": [
+        {
+          "adsh": "0000353184-25-000126",
+          "ticker": "AIRT",
+          "d0": "2025-11-12",
+          "d30": "2026-01-27"
+        },
+        {
+          "adsh": "0000353184-26-000016",
+          "ticker": "AIRT",
+          "d0": "2026-02-13",
+          "d30": "2026-04-15"
+        },
+        {
+          "adsh": "0000779544-26-000023",
+          "ticker": "ARKR",
+          "d0": "2026-05-12",
+          "d30": "2026-07-14"
+        }
+      ]
+    },
+    {
+      "side": "fsds_num",
+      "bucket": "filings missing current-period revenue",
+      "count": 3310,
+      "unit": "filings",
+      "reason": "Banks, insurers and REITs report revenue under other tags (e.g. InterestAndDividendIncomeOperating, Premiums earned, net interest income) or not at all; some filers use ProfitLoss instead of NetIncomeLoss; foreign filers report in a non-USD currency (excluded); the value may only exist with a dimension (segments) or a different period length.",
+      "examples": [
+        {
+          "adsh": "0000004962-25-000222",
+          "ticker": "AXP",
+          "sic_major_group": "61 Non-depository Credit Institutions"
+        },
+        {
+          "adsh": "0000004962-26-000080",
+          "ticker": "AXP",
+          "sic_major_group": "61 Non-depository Credit Institutions"
+        },
+        {
+          "adsh": "0000004962-26-000192",
+          "ticker": "AXP",
+          "sic_major_group": "61 Non-depository Credit Institutions"
+        }
+      ]
+    },
+    {
+      "side": "fsds_num",
+      "bucket": "filings missing prior-year revenue (current present)",
+      "count": 64,
+      "unit": "filings",
+      "reason": "New registrants/IPOs/spin-offs without a comparative period, fiscal-year changes (period length differs), or the prior value was tagged with the other revenue tag.",
+      "examples": [
+        {
+          "adsh": "0000909832-26-000029",
+          "ticker": "COST",
+          "revenue_tag": "RevenueFromContractWithCustomerExcludingAssessedTax"
+        },
+        {
+          "adsh": "0001104659-25-106279",
+          "ticker": "VSTM",
+          "revenue_tag": "Revenues"
+        },
+        {
+          "adsh": "0001104659-25-111274",
+          "ticker": "SMTK",
+          "revenue_tag": "Revenues"
+        }
+      ]
+    },
+    {
+      "side": "fsds_num",
+      "bucket": "filings missing current-period net income",
+      "count": 832,
+      "unit": "filings",
+      "reason": "Filers with noncontrolling interests or partnerships tag ProfitLoss / NetIncomeLossAvailableToCommonStockholders / per-unit income instead of NetIncomeLoss; foreign filers report in a non-USD currency (excluded); or the value only exists with a dimension.",
+      "examples": [
+        {
+          "adsh": "0000004904-25-000171",
+          "ticker": "AEP",
+          "sic_major_group": "49 Electric, Gas & Sanitary Services"
+        },
+        {
+          "adsh": "0000004904-26-000013",
+          "ticker": "AEP",
+          "sic_major_group": "49 Electric, Gas & Sanitary Services"
+        },
+        {
+          "adsh": "0000004904-26-000034",
+          "ticker": "AEP",
+          "sic_major_group": "49 Electric, Gas & Sanitary Services"
+        }
+      ]
+    },
+    {
+      "side": "fsds_num",
+      "bucket": "filings missing prior-year net income (current present)",
+      "count": 124,
+      "unit": "filings",
+      "reason": "New registrants without comparatives, or a fiscal-year change.",
+      "examples": [
+        {
+          "adsh": "0000909832-26-000029",
+          "ticker": "COST"
+        },
+        {
+          "adsh": "0001005286-25-000148",
+          "ticker": "LFCR"
+        },
+        {
+          "adsh": "0001005286-26-000020",
+          "ticker": "LFCR"
+        }
+      ]
+    },
+    {
+      "side": "company_valuation",
+      "bucket": "companies with a Stooq ticker but no 10-K in scope",
+      "count": 85,
+      "unit": "companies",
+      "reason": "Only 10-Qs in the four FSDS quarters: fiscal-year end/10-K filed outside the window, the 10-K was filed late or only as an amendment, or the company newly registered.",
+      "examples": [
+        {
+          "cik": "0000043920",
+          "name": "GREIF, INC.",
+          "ticker": "GEF"
+        },
+        {
+          "cik": "0000940942",
+          "name": "HUB GROUP, INC.",
+          "ticker": "HUBG"
+        },
+        {
+          "cik": "0001005286",
+          "name": "LIFECORE BIOMEDICAL, INC.",
+          "ticker": "LFCR"
+        }
+      ]
+    },
+    {
+      "side": "filing_returns",
+      "bucket": "no share count at all (size_bucket = unknown)",
+      "count": 439,
+      "unit": "filings",
+      "reason": "Neither a cover-page shares fact for the accn (companyfacts) nor a company-level FSDS share count (often dual-class companies, which tag both per class).",
+      "examples": [
+        {
+          "adsh": "0000008063-25-000086",
+          "ticker": "ATRO"
+        },
+        {
+          "adsh": "0000008063-26-000021",
+          "ticker": "ATRO"
+        },
+        {
+          "adsh": "0000008063-26-000025",
+          "ticker": "ATRO"
+        }
+      ],
+      "distinct_cik": 142
+    },
+    {
+      "side": "filing_returns",
+      "bucket": "cover-page share count rescaled (x1000 / x1e6 reporting error)",
+      "count": 5,
+      "unit": "filings",
+      "reason": "Source XBRL error on the cover page: dei:EntityCommonStockSharesOutstanding reported 1,000x too large (or small); detected because cover shares x the filing's diluted EPS reproduce its net income only after rescaling (same rule as the FSDS share count). Rescaled; factor kept in cover_shares_scale_applied.",
+      "examples": [
+        {
+          "adsh": "0001104659-26-060333",
+          "ticker": "ARMP",
+          "cover_shares": 36710.0,
+          "cover_shares_scale_applied": 1000.0
+        },
+        {
+          "adsh": "0001193125-26-074129",
+          "ticker": "PKG",
+          "cover_shares": 89213394000.0,
+          "cover_shares_scale_applied": 0.001
+        },
+        {
+          "adsh": "0001193125-26-219829",
+          "ticker": "BBOT",
+          "cover_shares": 80107104.0,
+          "cover_shares_scale_applied": 0.001
+        }
+      ],
+      "distinct_cik": 4
+    },
+    {
+      "side": "company_valuation",
+      "bucket": "no price on/near the 10-K reaction date",
+      "count": 7,
+      "unit": "companies",
+      "reason": "No Stooq close within 7 calendar days on/after the reaction date (halt, late listing, or gap in the file).",
+      "examples": [
+        {
+          "cik": "0001035354",
+          "ticker": "ELOX",
+          "reaction_date": "2026-03-17"
+        },
+        {
+          "cik": "0001094831",
+          "ticker": "BGCG",
+          "reaction_date": "2026-03-02"
+        },
+        {
+          "cik": "0001415404",
+          "ticker": "SATS",
+          "reaction_date": "2026-03-02"
+        }
+      ]
+    },
+    {
+      "side": "company_valuation",
+      "bucket": "missing diluted EPS (pe_ratio NULL)",
+      "count": 316,
+      "unit": "companies",
+      "reason": "No company-level annual EarningsPerShareDiluted: LPs/trusts report per-unit amounts, some filers report only basic EPS, or the value is dimensioned by share class.",
+      "examples": [
+        {
+          "cik": "0000004457",
+          "ticker": "UHAL",
+          "sic_major_group": "75 Automotive Repair, Services & Parking"
+        },
+        {
+          "cik": "0000008504",
+          "ticker": "UAVS",
+          "sic_major_group": "37 Transportation Equipment"
+        },
+        {
+          "cik": "0000016875",
+          "ticker": "CP",
+          "sic_major_group": "40 Railroad Transportation"
+        }
+      ]
+    },
+    {
+      "side": "company_valuation",
+      "bucket": "EPS <= 0 (pe_ratio NULL, pe_meaningful = false)",
+      "count": 1150,
+      "unit": "companies",
+      "reason": "Loss-making year: a P/E is not meaningful for negative or zero earnings.",
+      "examples": [
+        {
+          "cik": "0000002969",
+          "ticker": "APD",
+          "eps_diluted": -1.77
+        },
+        {
+          "cik": "0000003545",
+          "ticker": "ALCO",
+          "eps_diluted": -19.29
+        },
+        {
+          "cik": "0000005981",
+          "ticker": "AVD",
+          "eps_diluted": -1.75
+        }
+      ]
+    },
+    {
+      "side": "company_valuation",
+      "bucket": "missing share count (market_cap and ps_ratio NULL)",
+      "count": 118,
+      "unit": "companies",
+      "reason": "No cover-page shares fact for the 10-K's accn in companyfacts, and neither the weighted-average diluted share count nor CommonStockSharesOutstanding tagged at company level in FSDS (dual-class companies report both per class).",
+      "examples": [
+        {
+          "cik": "0000004457",
+          "ticker": "UHAL"
+        },
+        {
+          "cik": "0000008063",
+          "ticker": "ATRO"
+        },
+        {
+          "cik": "0000014693",
+          "ticker": "BF-B"
+        }
+      ]
+    },
+    {
+      "side": "company_valuation",
+      "bucket": "market cap from the FSDS share count (no cover-page shares fact)",
+      "count": 343,
+      "unit": "companies",
+      "reason": "No companyfacts cover-page fact for this 10-K's accn; the diluted (or period-end) FSDS count is used.",
+      "examples": [
+        {
+          "cik": "0000012208",
+          "ticker": "BIO",
+          "shares_source": "fsds_diluted_weighted_avg"
+        },
+        {
+          "cik": "0000021076",
+          "ticker": "CLX",
+          "shares_source": "fsds_diluted_weighted_avg"
+        },
+        {
+          "cik": "0000024545",
+          "ticker": "TAP",
+          "shares_source": "fsds_diluted_weighted_avg"
+        }
+      ]
+    },
+    {
+      "side": "company_valuation",
+      "bucket": "missing or non-positive annual revenue (ps_ratio NULL)",
+      "count": 844,
+      "unit": "companies",
+      "reason": "Banks, insurers and REITs report revenue under other tags (e.g. InterestAndDividendIncomeOperating, Premiums earned, net interest income) or not at all; some filers use ProfitLoss instead of NetIncomeLoss; foreign filers report in a non-USD currency (excluded); the value may only exist with a dimension (segments) or a different period length.",
+      "examples": [
+        {
+          "cik": "0000001750",
+          "ticker": "AIR",
+          "sic_major_group": "37 Transportation Equipment"
+        },
+        {
+          "cik": "0000002186",
+          "ticker": "BKTI",
+          "sic_major_group": "36 Electronic & Other Electrical Equipment"
+        },
+        {
+          "cik": "0000004962",
+          "ticker": "AXP",
+          "sic_major_group": "61 Non-depository Credit Institutions"
+        }
+      ]
+    },
+    {
+      "side": "company_valuation",
+      "bucket": "split detected after the 10-K (EPS / split_factor, shares x split_factor)",
+      "count": 39,
+      "unit": "companies",
+      "reason": "Stooq prices are split-adjusted to the snapshot date but the 10-K's EPS and share count are as filed. A later filing re-reports one of the 10-K's share-count facts (same tag and date) multiplied by a split ratio (within 5% of k or 1/k, k in ['1.5', '2', '3', '4', '5', '6', '8', '10', '15', '20', '25', '30', '40', '50', '100']), so EPS and shares are restated before P/E, P/S and market cap. Mostly reverse splits by small caps.",
+      "examples": [
+        {
+          "ticker": "ADV",
+          "split_share_ratio": 0.04000507196171169,
+          "split_factor": 0.04,
+          "adsh": "0001193125-26-088543",
+          "split_ref_adsh": "0001193125-26-334564"
+        },
+        {
+          "ticker": "AGL",
+          "split_share_ratio": 0.039999710653729675,
+          "split_factor": 0.04,
+          "adsh": "0001628280-26-011655",
+          "split_ref_adsh": "0001628280-26-053355"
+        },
+        {
+          "ticker": "AMIX",
+          "split_share_ratio": 0.04753226828816801,
+          "split_factor": 0.05,
+          "adsh": "0001437749-26-018573",
+          "split_ref_adsh": "0001437749-26-027429"
+        }
+      ]
+    },
+    {
+      "side": "company_valuation",
+      "bucket": "possible split, unconfirmed (fallback share-count change, not applied)",
+      "count": 19,
+      "unit": "companies",
+      "reason": "No share-count fact in common with a later filing, but the latest later filing's share count differs from the 10-K's by about a split ratio. Share issuance, mergers and buybacks move this ratio too (where both tests apply, 76% of these matches were not splits), so it is flagged in split_unconfirmed only; EPS and shares are not restated.",
+      "examples": [
+        {
+          "ticker": "ALMS",
+          "split_share_ratio": 1.50171490820658,
+          "adsh": "0001847367-26-000006",
+          "split_ref_adsh": "0001847367-26-000018"
+        },
+        {
+          "ticker": "AMC",
+          "split_share_ratio": 1.5267847891410216,
+          "adsh": "0001411579-26-000016",
+          "split_ref_adsh": "0001411579-26-000059"
+        },
+        {
+          "ticker": "BZFD",
+          "split_share_ratio": 1.456032773886613,
+          "adsh": "0001828972-26-000030",
+          "split_ref_adsh": "0001828972-26-000138"
+        }
+      ]
+    },
+    {
+      "side": "company_valuation",
+      "bucket": "no later filing to check for a split (split_factor = 1)",
+      "count": 181,
+      "unit": "companies",
+      "reason": "The 10-K is the company's last in-scope filing (or later ones have no company-level share count), so a split after it cannot be detected.",
+      "examples": [
+        {
+          "cik": "0000007623",
+          "ticker": "ARTW",
+          "filed": "2026-02-12"
+        },
+        {
+          "cik": "0000008670",
+          "ticker": "ADP",
+          "filed": "2026-08-05"
+        },
+        {
+          "cik": "0000008858",
+          "ticker": "AVT",
+          "filed": "2026-08-14"
+        }
+      ]
+    },
+    {
+      "side": "company_valuation",
+      "bucket": "pe_extreme flagged low (P/E < 1)",
+      "count": 15,
+      "unit": "companies",
+      "reason": "Price below one year's EPS: usually a dividend/spin-off adjustment in Stooq's back-adjusted prices that the split check does not correct (e.g. a ~$0.83 price), an undetected split, or mis-scaled EPS. Kept and flagged so Athena views can exclude them.",
+      "examples": [
+        {
+          "cik": "0001482541",
+          "ticker": "BNCWW",
+          "price": 0.0271,
+          "eps_diluted": 2.52,
+          "pe_ratio": 0.010753968253968254
+        },
+        {
+          "cik": "0001425627",
+          "ticker": "SOBR",
+          "price": 0.5181,
+          "eps_diluted": 6.12,
+          "pe_ratio": 0.08465686274509804
+        },
+        {
+          "cik": "0000921299",
+          "ticker": "KYNB",
+          "price": 7.37,
+          "eps_diluted": 45.37,
+          "pe_ratio": 0.1624421423848358
+        }
+      ]
+    },
+    {
+      "side": "company_valuation",
+      "bucket": "pe_extreme flagged high (P/E > 1000)",
+      "count": 13,
+      "unit": "companies",
+      "reason": "Near-zero EPS, an undetected split, or mis-scaled XBRL. Kept and flagged so Athena views can exclude them.",
+      "examples": [
+        {
+          "cik": "0001441683",
+          "ticker": "APPN",
+          "pe_ratio": 1227.0
+        },
+        {
+          "cik": "0001109262",
+          "ticker": "BILI",
+          "pe_ratio": 249499.99999999997
+        },
+        {
+          "cik": "0001301787",
+          "ticker": "BXC",
+          "pe_ratio": 3357.5
+        }
+      ]
+    },
+    {
+      "side": "company_valuation",
+      "bucket": "ps_extreme flagged (P/S > 100 or < 0.01)",
+      "count": 99,
+      "unit": "companies",
+      "reason": "Pre-revenue biotech/tech, an undetected split or price adjustment, or share counts reported in thousands. Kept and flagged.",
+      "examples": [
+        {
+          "cik": "0000320017",
+          "ticker": "LSTA",
+          "ps_ratio": 4008.743270294118
+        },
+        {
+          "cik": "0000704440",
+          "ticker": "FORM",
+          "ps_ratio": 101.38332820633347
+        },
+        {
+          "cik": "0000744218",
+          "ticker": "CLDX",
+          "ps_ratio": 1320.1248164660194
+        }
+      ]
+    },
+    {
+      "side": "company_valuation",
+      "bucket": "share count rescaled (tagged in thousands/millions)",
+      "count": 21,
+      "unit": "companies",
+      "reason": "Source XBRL error: the share count was tagged in thousands or millions, detected because shares x EPS matched net income only after rescaling. Rescaled, and the factor kept in shares_scale_applied.",
+      "examples": [
+        {
+          "cik": "0000063908",
+          "ticker": "MCD",
+          "_shares_raw": 716.4,
+          "shares_scale_applied": 1000000.0
+        },
+        {
+          "cik": "0000730272",
+          "ticker": "RGEN",
+          "_shares_raw": 56561.0,
+          "shares_scale_applied": 1000.0
+        },
+        {
+          "cik": "0001061983",
+          "ticker": "CYTK",
+          "_shares_raw": 120103.0,
+          "shares_scale_applied": 1000.0
+        }
+      ]
+    }
+  ],
+  "breakdowns": {
+    "filings_by_instance_ticker_match": [
+      {
+        "ticker_match": "exact",
+        "count": 13288
+      },
+      {
+        "ticker_match": "no Stooq match",
+        "count": 9058
+      },
+      {
+        "ticker_match": "squashed",
+        "count": 16
+      }
+    ],
+    "companies_without_ticker_by_instance_pattern": [
+      {
+        "pattern": "ticker-like prefix not in Stooq (OTC/pink sheet, no listed common stock, delisted, or not the ticker)",
+        "count": 1006
+      },
+      {
+        "pattern": "prefix contains digits (CIK- or filing-agent-based file name)",
+        "count": 842
+      },
+      {
+        "pattern": "generic file name (form10-k, form10q, ...)",
+        "count": 503
+      },
+      {
+        "pattern": "prefix longer than 5 letters (a name abbreviation, not a ticker)",
+        "count": 190
+      }
+    ],
+    "companies_by_ticker_match": [
+      {
+        "ticker_match": "exact",
+        "count": 3403
+      },
+      {
+        "ticker_match": "squashed",
+        "count": 4
+      }
+    ],
+    "companies_by_ticker_match_examples": [
+      {
+        "ticker_match": "ANGPD -> ANG-PD (cik 0001039828)",
+        "count": 1
+      },
+      {
+        "ticker_match": "BFB -> BF-B (cik 0000014693)",
+        "count": 1
+      },
+      {
+        "ticker_match": "BRKA -> BRK-A (cik 0001067983)",
+        "count": 1
+      },
+      {
+        "ticker_match": "CRDA -> CRD-A (cik 0000025475)",
+        "count": 1
+      }
+    ],
+    "companies_by_exchange": [
+      {
+        "exchange": "Nasdaq",
+        "count": 1903
+      },
+      {
+        "exchange": "NYSE",
+        "count": 1402
+      },
+      {
+        "exchange": "NYSE MKT",
+        "count": 102
+      }
+    ],
+    "stooq_tickers_without_company_by_status": [
+      {
+        "status": "traded during the FSDS window",
+        "count": 6099
+      }
+    ],
+    "filing_returns_instance_prefix_vs_company_ticker": [
+      {
+        "prefix": "same as the company ticker",
+        "count": 13050
+      },
+      {
+        "prefix": "prefix of this filing matches no Stooq ticker (company ticker from another filing)",
+        "count": 335
+      },
+      {
+        "prefix": "a different Stooq ticker (ticker change; the most recent matching filing wins)",
+        "count": 9
+      }
+    ],
+    "filings_with_cover_shares_by_dates_reported": [
+      {
+        "dates": "one date",
+        "count": 11506
+      },
+      {
+        "dates": "several dates (latest used)",
+        "count": 1
+      }
+    ],
+    "filing_returns_by_acceptance_time_et": [
+      {
+        "acceptance_time_et": "at/after the 16:00 close (reaction = next day)",
+        "count": 8945
+      },
+      {
+        "acceptance_time_et": "during market hours (reaction = same day)",
+        "count": 2283
+      },
+      {
+        "acceptance_time_et": "before the 09:30 open (reaction = same day)",
+        "count": 2166
+      }
+    ],
+    "filing_returns_reaction_date_vs_filed": [
+      {
+        "reaction_vs_filed": "reaction_date after filed (accepted after the close)",
+        "count": 8033
+      },
+      {
+        "reaction_vs_filed": "reaction_date = filed",
+        "count": 5285
+      },
+      {
+        "reaction_vs_filed": "reaction_date before filed (EDGAR dated the filing a later business day, e.g. accepted after 17:30)",
+        "count": 76
+      }
+    ],
+    "filings_missing_revenue_by_sic_division": [
+      {
+        "sic_division": "Finance, Insurance & Real Estate",
+        "count": 1400
+      },
+      {
+        "sic_division": "Manufacturing",
+        "count": 1199
+      },
+      {
+        "sic_division": null,
+        "count": 177
+      },
+      {
+        "sic_division": "Services",
+        "count": 172
+      },
+      {
+        "sic_division": "Transportation, Communications & Utilities",
+        "count": 143
+      },
+      {
+        "sic_division": "Mining",
+        "count": 109
+      },
+      {
+        "sic_division": "Retail Trade",
+        "count": 49
+      },
+      {
+        "sic_division": "Wholesale Trade",
+        "count": 31
+      },
+      {
+        "sic_division": "Construction",
+        "count": 22
+      },
+      {
+        "sic_division": "Agriculture, Forestry & Fishing",
+        "count": 8
+      }
+    ],
+    "filing_returns_by_growth_bucket": [
+      {
+        "growth_bucket": "both_up",
+        "count": 4462
+      },
+      {
+        "growth_bucket": "insufficient_data",
+        "count": 4006
+      },
+      {
+        "growth_bucket": "mixed",
+        "count": 3422
+      },
+      {
+        "growth_bucket": "both_down",
+        "count": 1504
+      }
+    ],
+    "filing_returns_shares_source": [
+      {
+        "shares_source": "companyfacts_cover",
+        "count": 11507
+      },
+      {
+        "shares_source": "fsds_diluted_weighted_avg",
+        "count": 1406
+      },
+      {
+        "shares_source": "(none)",
+        "count": 439
+      },
+      {
+        "shares_source": "fsds_shares_outstanding",
+        "count": 42
+      }
+    ],
+    "filing_returns_size_bucket": [
+      {
+        "size_bucket": "small",
+        "count": 6933
+      },
+      {
+        "size_bucket": "mid",
+        "count": 3298
+      },
+      {
+        "size_bucket": "large",
+        "count": 2691
+      },
+      {
+        "size_bucket": "unknown",
+        "count": 472
+      }
+    ],
+    "filing_returns_usable_for_q1_by_size_bucket": [
+      {
+        "size_bucket": "small",
+        "count": 4359
+      },
+      {
+        "size_bucket": "mid",
+        "count": 2531
+      },
+      {
+        "size_bucket": "large",
+        "count": 2200
+      },
+      {
+        "size_bucket": "unknown",
+        "count": 262
+      }
+    ],
+    "company_valuation_shares_source": [
+      {
+        "shares_source": "companyfacts_cover",
+        "count": 2861
+      },
+      {
+        "shares_source": "fsds_diluted_weighted_avg",
+        "count": 336
+      },
+      {
+        "shares_source": "(none)",
+        "count": 118
+      },
+      {
+        "shares_source": "fsds_shares_outstanding",
+        "count": 7
+      }
+    ],
+    "company_valuation_size_bucket": [
+      {
+        "size_bucket": "small",
+        "count": 1730
+      },
+      {
+        "size_bucket": "mid",
+        "count": 803
+      },
+      {
+        "size_bucket": "large",
+        "count": 666
+      },
+      {
+        "size_bucket": "unknown",
+        "count": 123
+      }
+    ],
+    "company_valuation_cover_vs_fsds_diluted_shares": [
+      {
+        "cover-page shares (scale-fixed) vs FSDS diluted weighted average": "within 10%",
+        "count": 2179
+      },
+      {
+        "cover-page shares (scale-fixed) vs FSDS diluted weighted average": "10%-50% apart",
+        "count": 347
+      },
+      {
+        "cover-page shares (scale-fixed) vs FSDS diluted weighted average": "more than 50% apart (share issuance after year-end, reverse splits, or a reporting error)",
+        "count": 153
+      }
+    ],
+    "company_valuation_split_check_method": [
+      {
+        "split_check_method": "restated_fact",
+        "count": 2169
+      },
+      {
+        "split_check_method": "share_count_change",
+        "count": 682
+      },
+      {
+        "split_check_method": "none",
+        "count": 471
+      }
+    ],
+    "company_valuation_split_factor": [
+      {
+        "split_factor": 1.0,
+        "count": 3283
+      },
+      {
+        "split_factor": 0.05,
+        "count": 9
+      },
+      {
+        "split_factor": 0.1,
+        "count": 7
+      },
+      {
+        "split_factor": 0.02,
+        "count": 3
+      },
+      {
+        "split_factor": 0.3333333333333333,
+        "count": 3
+      },
+      {
+        "split_factor": 0.04,
+        "count": 2
+      },
+      {
+        "split_factor": 0.125,
+        "count": 2
+      },
+      {
+        "split_factor": 0.2,
+        "count": 2
+      },
+      {
+        "split_factor": 1.5,
+        "count": 2
+      },
+      {
+        "split_factor": 4.0,
+        "count": 2
+      },
+      {
+        "split_factor": 0.01,
+        "count": 1
+      },
+      {
+        "split_factor": 0.025,
+        "count": 1
+      },
+      {
+        "split_factor": 0.03333333333333333,
+        "count": 1
+      },
+      {
+        "split_factor": 0.06666666666666667,
+        "count": 1
+      },
+      {
+        "split_factor": 0.5,
+        "count": 1
+      },
+      {
+        "split_factor": 2.0,
+        "count": 1
+      },
+      {
+        "split_factor": 3.0,
+        "count": 1
+      }
+    ]
+  },
+  "gold_tables": {
+    "company_valuation": {
+      "iceberg_table": "lake.gold.company_valuation",
+      "rows": 3322,
+      "grain": "cik"
+    },
+    "filing_returns": {
+      "iceberg_table": "lake.gold.filing_returns",
+      "rows": 13394,
+      "grain": "adsh"
+    }
+  },
+  "inputs": {
+    "fsds_sub_rows": 26703,
+    "in_scope_forms": [
+      "10-K",
+      "10-Q"
+    ],
+    "companyfacts_companies": 6027,
+    "cover_shares_facts_for_in_scope_filings": 18738,
+    "stooq_distinct_tickers": 9506,
+    "stooq_last_trade_date": "2026-12-10"
+  },
+  "generated_at": "2026-12-11T19:46:15+00:00",
+  "runtime_seconds": 54.6
+}

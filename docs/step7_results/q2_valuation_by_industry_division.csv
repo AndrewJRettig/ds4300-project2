@@ -1,0 +1,11 @@
+sic_division,companies_with_pe,median_pe,companies_with_ps,median_ps
+Construction,35,26.43,36,0.98
+Manufacturing,567,25.36,952,2.49
+Services,291,23.56,474,1.87
+Wholesale Trade,44,23.2,55,0.58
+"Transportation, Communications & Utilities",140,21.29,168,1.69
+Retail Trade,112,20.87,139,0.62
+Mining,60,20.2,88,1.77
+"Agriculture, Forestry & Fishing",6,19.08,11,0.67
+"Finance, Insurance & Real Estate",541,13.32,374,2.62
+Unclassified,31,8.82,,

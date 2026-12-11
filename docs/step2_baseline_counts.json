@@ -1,0 +1,109 @@
+{
+  "generated_at": "2026-12-11T19:34:35+00:00",
+  "postgres": {
+    "fsds.sub": {
+      "total": 26703,
+      "by_quarter": {
+        "2025q4": 6304,
+        "2026q1": 6169,
+        "2026q2": 7714,
+        "2026q3": 6516
+      }
+    },
+    "fsds.num": {
+      "total": 15038040,
+      "by_quarter": {
+        "2025q4": 3832977,
+        "2026q1": 3690955,
+        "2026q2": 3608711,
+        "2026q3": 3905397
+      }
+    },
+    "prices.daily": {
+      "total": 3573628,
+      "tickers": 9506,
+      "min_date": "20250102",
+      "max_date": "20261210"
+    }
+  },
+  "mongo": {
+    "edgar.companyfacts": {
+      "documents": 6027,
+      "seed_files": 6027
+    }
+  },
+  "load_log": [
+    {
+      "dataset": "fsds.num",
+      "source_file": "2025q4/num.txt",
+      "file_rows": 3832977,
+      "loaded_rows": 3832977,
+      "rejected_rows": 0,
+      "filtered_rows": 0
+    },
+    {
+      "dataset": "fsds.num",
+      "source_file": "2026q1/num.txt",
+      "file_rows": 3690955,
+      "loaded_rows": 3690955,
+      "rejected_rows": 0,
+      "filtered_rows": 0
+    },
+    {
+      "dataset": "fsds.num",
+      "source_file": "2026q2/num.txt",
+      "file_rows": 3608711,
+      "loaded_rows": 3608711,
+      "rejected_rows": 0,
+      "filtered_rows": 0
+    },
+    {
+      "dataset": "fsds.num",
+      "source_file": "2026q3/num.txt",
+      "file_rows": 3905397,
+      "loaded_rows": 3905397,
+      "rejected_rows": 0,
+      "filtered_rows": 0
+    },
+    {
+      "dataset": "fsds.sub",
+      "source_file": "2025q4/sub.txt",
+      "file_rows": 6304,
+      "loaded_rows": 6304,
+      "rejected_rows": 0,
+      "filtered_rows": 0
+    },
+    {
+      "dataset": "fsds.sub",
+      "source_file": "2026q1/sub.txt",
+      "file_rows": 6169,
+      "loaded_rows": 6169,
+      "rejected_rows": 0,
+      "filtered_rows": 0
+    },
+    {
+      "dataset": "fsds.sub",
+      "source_file": "2026q2/sub.txt",
+      "file_rows": 7714,
+      "loaded_rows": 7714,
+      "rejected_rows": 0,
+      "filtered_rows": 0
+    },
+    {
+      "dataset": "fsds.sub",
+      "source_file": "2026q3/sub.txt",
+      "file_rows": 6516,
+      "loaded_rows": 6516,
+      "rejected_rows": 0,
+      "filtered_rows": 0
+    },
+    {
+      "dataset": "prices.daily",
+      "source_file": "d_us_txt.zip",
+      "file_rows": 20850301,
+      "loaded_rows": 3573628,
+      "rejected_rows": 0,
+      "filtered_rows": 17276673
+    }
+  ]
+}

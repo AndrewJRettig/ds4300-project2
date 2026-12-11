@@ -1,0 +1,4 @@
+growth_bucket,filings,avg_ret_1d_pct,avg_ret_5d_pct,avg_ret_30d_pct,median_ret_30d_pct,pct_positive_30d
+both_up,4454,0.8,1.01,1.61,-0.3,48.8
+mixed,3406,-0.44,-0.64,0.33,-1.35,45.7
+both_down,1492,-1.44,-1.92,-1.12,-2.15,45.0

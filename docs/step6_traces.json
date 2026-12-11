@@ -1,0 +1,3051 @@
+{
+  "generated_at": "2026-12-11T19:52:02+00:00",
+  "seconds": 30.2,
+  "traces": [
+    {
+      "label": "Apple FY2025 10-K \u2192 gold.company_valuation",
+      "why": "Large-cap 10-K: P/E and P/S inputs (diluted EPS, revenue) from fsds_num, cover-page shares outstanding from companyfacts (dei:EntityCommonStockSharesOutstanding for this accn) for the market cap and size bucket, and the first close on/after the reaction date (accepted 06:01 ET, pre-market, so the same day).",
+      "adsh": "0000320193-25-000079",
+      "cik": "0000320193",
+      "ticker": "AAPL",
+      "form": "10-K",
+      "gold_table": "company_valuation",
+      "status": "PASS",
+      "problems": [],
+      "ticker_derivation": {
+        "instance": "aapl-20250927_htm.xml",
+        "prefix": "AAPL",
+        "ticker": "AAPL",
+        "match": "exact",
+        "company_ticker_from_adsh": "0000320193-26-000020",
+        "stooq_raw": "AAPL.US"
+      },
+      "split_for_shares": {
+        "latest_10k": "0000320193-25-000079",
+        "latest_10k_split_factor": 1.0,
+        "applies_to_this_filing": 1.0
+      },
+      "source": {
+        "postgres_fsds_sub": {
+          "adsh": "0000320193-25-000079",
+          "cik": "320193",
+          "name": "APPLE INC",
+          "sic": "3571",
+          "form": "10-K",
+          "period": "20250930",
+          "fy": "2025",
+          "fp": "FY",
+          "filed": "20251031",
+          "accepted": "2025-10-31 06:01:00.0",
+          "instance": "aapl-20250927_htm.xml",
+          "source_quarter": "2025q4"
+        },
+        "postgres_fsds_num": [
+          {
+            "role": "current",
+            "tag": "CommonStockSharesOutstanding",
+            "version": "us-gaap/2025",
+            "ddate": "20250930",
+            "qtrs": "0",
+            "uom": "shares",
+            "segments": null,
+            "coreg": null,
+            "value": "14773260000.0000",
+            "source_quarter": "2025q4"
+          },
+          {
+            "role": "current",
+            "tag": "EarningsPerShareDiluted",
+            "version": "us-gaap/2025",
+            "ddate": "20250930",
+            "qtrs": "4",
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "7.4600",
+            "source_quarter": "2025q4"
+          },
+          {
+            "role": "prior year",
+            "tag": "EarningsPerShareDiluted",
+            "version": "us-gaap/2025",
+            "ddate": "20240930",
+            "qtrs": "4",
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "6.0800",
+            "source_quarter": "2025q4"
+          },
+          {
+            "role": "current",
+            "tag": "NetIncomeLoss",
+            "version": "us-gaap/2025",
+            "ddate": "20250930",
+            "qtrs": "4",
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "112010000000.0000",
+            "source_quarter": "2025q4"
+          },
+          {
+            "role": "prior year",
+            "tag": "NetIncomeLoss",
+            "version": "us-gaap/2025",
+            "ddate": "20240930",
+            "qtrs": "4",
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "93736000000.0000",
+            "source_quarter": "2025q4"
+          },
+          {
+            "role": "current",
+            "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "version": "us-gaap/2025",
+            "ddate": "20250930",
+            "qtrs": "4",
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "416161000000.0000",
+            "source_quarter": "2025q4"
+          },
+          {
+            "role": "prior year",
+            "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "version": "us-gaap/2025",
+            "ddate": "20240930",
+            "qtrs": "4",
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "391035000000.0000",
+            "source_quarter": "2025q4"
+          },
+          {
+            "role": "current",
+            "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+            "version": "us-gaap/2025",
+            "ddate": "20250930",
+            "qtrs": "4",
+            "uom": "shares",
+            "segments": null,
+            "coreg": null,
+            "value": "15004697000.0000",
+            "source_quarter": "2025q4"
+          },
+          {
+            "role": "prior year",
+            "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+            "version": "us-gaap/2025",
+            "ddate": "20240930",
+            "qtrs": "4",
+            "uom": "shares",
+            "segments": null,
+            "coreg": null,
+            "value": "15408095000.0000",
+            "source_quarter": "2025q4"
+          }
+        ],
+        "mongo_edgar_companyfacts": {
+          "_id": "0000320193",
+          "cik": 320193,
+          "entityName": "Apple Inc.",
+          "taxonomies": [
+            "dei",
+            "ffd",
+            "us-gaap"
+          ],
+          "tags": 520,
+          "facts.dei.EntityCommonStockSharesOutstanding.units.shares values (all filings)": 71
+        },
+        "mongo_cover_shares": [
+          {
+            "end": "2025-10-17",
+            "val": 14776353000,
+            "accn": "0000320193-25-000079",
+            "fy": 2025,
+            "fp": "FY",
+            "form": "10-K",
+            "filed": "2025-10-31",
+            "frame": "CY2025Q3I"
+          }
+        ],
+        "postgres_prices_daily": [
+          {
+            "pick": "base",
+            "ticker": "AAPL.US",
+            "date": "20251030",
+            "close": "270.197",
+            "source_file": "data/daily/us/nasdaq stocks/1/aapl.us.txt"
+          },
+          {
+            "pick": "day 1",
+            "ticker": "AAPL.US",
+            "date": "20251031",
+            "close": "269.17",
+            "source_file": "data/daily/us/nasdaq stocks/1/aapl.us.txt"
+          },
+          {
+            "pick": "day 5",
+            "ticker": "AAPL.US",
+            "date": "20251106",
+            "close": "268.573",
+            "source_file": "data/daily/us/nasdaq stocks/1/aapl.us.txt"
+          },
+          {
+            "pick": "day 30",
+            "ticker": "AAPL.US",
+            "date": "20251212",
+            "close": "277.314",
+            "source_file": "data/daily/us/nasdaq stocks/1/aapl.us.txt"
+          }
+        ]
+      },
+      "bronze": {
+        "fsds_sub": {
+          "object": "s3://ds4300-lake/raw/fsds_sub/2026-12-11/part-20261211T193449Z-c3f594-00000.parquet",
+          "row": {
+            "adsh": "0000320193-25-000079",
+            "cik": "320193",
+            "name": "APPLE INC",
+            "sic": "3571",
+            "form": "10-K",
+            "period": "20250930",
+            "fy": "2025",
+            "fp": "FY",
+            "filed": "20251031",
+            "accepted": "2025-10-31 06:01:00.0",
+            "instance": "aapl-20250927_htm.xml",
+            "source_quarter": "2025q4"
+          },
+          "identical_to_source_all_columns": true,
+          "load_date": "2026-12-11"
+        },
+        "fsds_num": {
+          "rows": [
+            {
+              "object": "part-20261211T193449Z-3bb695-00000.parquet",
+              "tag": "CommonStockSharesOutstanding",
+              "version": "us-gaap/2025",
+              "ddate": "20250930",
+              "qtrs": "0",
+              "uom": "shares",
+              "segments": null,
+              "coreg": null,
+              "value": "14773260000.0000",
+              "source_quarter": "2025q4"
+            },
+            {
+              "object": "part-20261211T193449Z-3bb695-00000.parquet",
+              "tag": "EarningsPerShareDiluted",
+              "version": "us-gaap/2025",
+              "ddate": "20240930",
+              "qtrs": "4",
+              "uom": "USD",
+              "segments": null,
+              "coreg": null,
+              "value": "6.0800",
+              "source_quarter": "2025q4"
+            },
+            {
+              "object": "part-20261211T193449Z-3bb695-00000.parquet",
+              "tag": "EarningsPerShareDiluted",
+              "version": "us-gaap/2025",
+              "ddate": "20250930",
+              "qtrs": "4",
+              "uom": "USD",
+              "segments": null,
+              "coreg": null,
+              "value": "7.4600",
+              "source_quarter": "2025q4"
+            },
+            {
+              "object": "part-20261211T193449Z-3bb695-00000.parquet",
+              "tag": "NetIncomeLoss",
+              "version": "us-gaap/2025",
+              "ddate": "20240930",
+              "qtrs": "4",
+              "uom": "USD",
+              "segments": null,
+              "coreg": null,
+              "value": "93736000000.0000",
+              "source_quarter": "2025q4"
+            },
+            {
+              "object": "part-20261211T193449Z-3bb695-00000.parquet",
+              "tag": "NetIncomeLoss",
+              "version": "us-gaap/2025",
+              "ddate": "20250930",
+              "qtrs": "4",
+              "uom": "USD",
+              "segments": null,
+              "coreg": null,
+              "value": "112010000000.0000",
+              "source_quarter": "2025q4"
+            },
+            {
+              "object": "part-20261211T193449Z-3bb695-00000.parquet",
+              "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+              "version": "us-gaap/2025",
+              "ddate": "20240930",
+              "qtrs": "4",
+              "uom": "USD",
+              "segments": null,
+              "coreg": null,
+              "value": "391035000000.0000",
+              "source_quarter": "2025q4"
+            },
+            {
+              "object": "part-20261211T193449Z-3bb695-00000.parquet",
+              "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+              "version": "us-gaap/2025",
+              "ddate": "20250930",
+              "qtrs": "4",
+              "uom": "USD",
+              "segments": null,
+              "coreg": null,
+              "value": "416161000000.0000",
+              "source_quarter": "2025q4"
+            },
+            {
+              "object": "part-20261211T193449Z-3bb695-00000.parquet",
+              "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+              "version": "us-gaap/2025",
+              "ddate": "20240930",
+              "qtrs": "4",
+              "uom": "shares",
+              "segments": null,
+              "coreg": null,
+              "value": "15408095000.0000",
+              "source_quarter": "2025q4"
+            },
+            {
+              "object": "part-20261211T193449Z-3bb695-00000.parquet",
+              "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+              "version": "us-gaap/2025",
+              "ddate": "20250930",
+              "qtrs": "4",
+              "uom": "shares",
+              "segments": null,
+              "coreg": null,
+              "value": "15004697000.0000",
+              "source_quarter": "2025q4"
+            }
+          ],
+          "rows_for_adsh_and_tags": 63,
+          "identical_to_source": true,
+          "load_date": "2026-12-11"
+        },
+        "edgar_companyfacts": {
+          "object": "s3://ds4300-lake/raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00006.jsonl.gz",
+          "line_chars": 3859379,
+          "identical_to_source_document": true,
+          "cover_shares": 14776353000.0,
+          "load_date": "2026-12-11"
+        },
+        "stooq_prices": {
+          "rows": [
+            {
+              "pick": "base",
+              "object": "part-20261211T193526Z-63aefd-00000.parquet",
+              "ticker": "AAPL.US",
+              "date": "20251030",
+              "close": "270.197",
+              "source_file": "data/daily/us/nasdaq stocks/1/aapl.us.txt"
+            },
+            {
+              "pick": "day 1",
+              "object": "part-20261211T193526Z-63aefd-00000.parquet",
+              "ticker": "AAPL.US",
+              "date": "20251031",
+              "close": "269.17",
+              "source_file": "data/daily/us/nasdaq stocks/1/aapl.us.txt"
+            },
+            {
+              "pick": "day 5",
+              "object": "part-20261211T193526Z-63aefd-00000.parquet",
+              "ticker": "AAPL.US",
+              "date": "20251106",
+              "close": "268.573",
+              "source_file": "data/daily/us/nasdaq stocks/1/aapl.us.txt"
+            },
+            {
+              "pick": "day 30",
+              "object": "part-20261211T193526Z-63aefd-00000.parquet",
+              "ticker": "AAPL.US",
+              "date": "20251212",
+              "close": "277.314",
+              "source_file": "data/daily/us/nasdaq stocks/1/aapl.us.txt"
+            }
+          ],
+          "rows_for_ticker": 487,
+          "identical_to_source": true,
+          "load_date": "2026-12-11"
+        }
+      },
+      "silver": {
+        "fsds_sub": {
+          "adsh": "0000320193-25-000079",
+          "cik": "0000320193",
+          "cik_int": 320193,
+          "name": "APPLE INC",
+          "name_normalized": "APPLE INC",
+          "sic": 3571,
+          "form": "10-K",
+          "period": "2025-09-30",
+          "fy": 2025,
+          "fp": "FY",
+          "filed": "2025-10-31",
+          "accepted": "2025-10-31T06:01:00",
+          "instance": "aapl-20250927_htm.xml",
+          "instance_ticker_raw": "aapl",
+          "instance_ticker": "AAPL",
+          "source_quarter": "2025q4",
+          "is_duplicate": false
+        },
+        "fsds_num": [
+          {
+            "adsh": "0000320193-25-000079",
+            "tag": "CommonStockSharesOutstanding",
+            "version": "us-gaap/2025",
+            "ddate": "2025-09-30",
+            "qtrs": 0,
+            "uom": "shares",
+            "segments": null,
+            "coreg": null,
+            "value": "14773260000.0000",
+            "is_duplicate": false
+          },
+          {
+            "adsh": "0000320193-25-000079",
+            "tag": "EarningsPerShareDiluted",
+            "version": "us-gaap/2025",
+            "ddate": "2024-09-30",
+            "qtrs": 4,
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "6.0800",
+            "is_duplicate": false
+          },
+          {
+            "adsh": "0000320193-25-000079",
+            "tag": "EarningsPerShareDiluted",
+            "version": "us-gaap/2025",
+            "ddate": "2025-09-30",
+            "qtrs": 4,
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "7.4600",
+            "is_duplicate": false
+          },
+          {
+            "adsh": "0000320193-25-000079",
+            "tag": "NetIncomeLoss",
+            "version": "us-gaap/2025",
+            "ddate": "2024-09-30",
+            "qtrs": 4,
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "93736000000.0000",
+            "is_duplicate": false
+          },
+          {
+            "adsh": "0000320193-25-000079",
+            "tag": "NetIncomeLoss",
+            "version": "us-gaap/2025",
+            "ddate": "2025-09-30",
+            "qtrs": 4,
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "112010000000.0000",
+            "is_duplicate": false
+          },
+          {
+            "adsh": "0000320193-25-000079",
+            "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "version": "us-gaap/2025",
+            "ddate": "2024-09-30",
+            "qtrs": 4,
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "391035000000.0000",
+            "is_duplicate": false
+          },
+          {
+            "adsh": "0000320193-25-000079",
+            "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "version": "us-gaap/2025",
+            "ddate": "2025-09-30",
+            "qtrs": 4,
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "416161000000.0000",
+            "is_duplicate": false
+          },
+          {
+            "adsh": "0000320193-25-000079",
+            "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+            "version": "us-gaap/2025",
+            "ddate": "2024-09-30",
+            "qtrs": 4,
+            "uom": "shares",
+            "segments": null,
+            "coreg": null,
+            "value": "15408095000.0000",
+            "is_duplicate": false
+          },
+          {
+            "adsh": "0000320193-25-000079",
+            "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+            "version": "us-gaap/2025",
+            "ddate": "2025-09-30",
+            "qtrs": 4,
+            "uom": "shares",
+            "segments": null,
+            "coreg": null,
+            "value": "15004697000.0000",
+            "is_duplicate": false
+          }
+        ],
+        "companyfacts_companies": {
+          "cik": "0000320193",
+          "cik_int": 320193,
+          "entity_name": "Apple Inc.",
+          "entity_name_normalized": "APPLE INC.",
+          "taxonomy_count": 3,
+          "tag_count": 520,
+          "fact_count": 25604,
+          "facts_in_scope": 2345,
+          "is_duplicate": false
+        },
+        "companyfacts_facts": [
+          {
+            "cik": "0000320193",
+            "taxonomy": "dei",
+            "tag": "EntityCommonStockSharesOutstanding",
+            "unit": "shares",
+            "period_start": null,
+            "period_end": "2025-10-17",
+            "val": "14776353000.000000",
+            "accn": "0000320193-25-000079",
+            "fy": 2025,
+            "fp": "FY",
+            "form": "10-K",
+            "filed": "2025-10-31",
+            "frame": "CY2025Q3I",
+            "is_duplicate": false
+          }
+        ],
+        "stooq_prices": [
+          {
+            "pick": "base",
+            "ticker": "AAPL",
+            "ticker_raw": "AAPL.US",
+            "trade_date": "2025-10-30",
+            "close": 270.197,
+            "source_file": "data/daily/us/nasdaq stocks/1/aapl.us.txt"
+          },
+          {
+            "pick": "day 1",
+            "ticker": "AAPL",
+            "ticker_raw": "AAPL.US",
+            "trade_date": "2025-10-31",
+            "close": 269.17,
+            "source_file": "data/daily/us/nasdaq stocks/1/aapl.us.txt"
+          },
+          {
+            "pick": "day 5",
+            "ticker": "AAPL",
+            "ticker_raw": "AAPL.US",
+            "trade_date": "2025-11-06",
+            "close": 268.573,
+            "source_file": "data/daily/us/nasdaq stocks/1/aapl.us.txt"
+          },
+          {
+            "pick": "day 30",
+            "ticker": "AAPL",
+            "ticker_raw": "AAPL.US",
+            "trade_date": "2025-12-12",
+            "close": 277.314,
+            "source_file": "data/daily/us/nasdaq stocks/1/aapl.us.txt"
+          }
+        ]
+      },
+      "gold": {
+        "filing_returns": {
+          "adsh": "0000320193-25-000079",
+          "cik": "0000320193",
+          "company_name": "Apple Inc.",
+          "ticker": "AAPL",
+          "exchange": "Nasdaq",
+          "ticker_match": "exact",
+          "instance_ticker": "AAPL",
+          "sic": 3571,
+          "sic_major_group": "35 Industrial & Commercial Machinery & Computer Equipment",
+          "sic_division": "Manufacturing",
+          "form": "10-K",
+          "fy": 2025,
+          "fp": "FY",
+          "period": "2025-09-30",
+          "filed": "2025-10-31",
+          "accepted": "2025-10-31T06:01:00",
+          "accepted_after_close": false,
+          "reaction_date": "2025-10-31",
+          "revenue_tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "revenue_current": 416161000000.0,
+          "revenue_prior_year": 391035000000.0,
+          "revenue_yoy_growth": 0.0642551178283274,
+          "net_income_current": 112010000000.0,
+          "net_income_prior_year": 93736000000.0,
+          "net_income_yoy_change": 18274000000.0,
+          "net_income_yoy_growth": 0.19495177946573355,
+          "growth_bucket": "both_up",
+          "base_price_date": "2025-10-30",
+          "base_close": 270.197,
+          "ret_1d": -0.0038009304322401682,
+          "ret_5d": -0.006010429427417807,
+          "ret_30d": 0.026340040785056917,
+          "cover_shares": 14776353000.0,
+          "cover_shares_scale_applied": 1.0,
+          "shares_source": "companyfacts_cover",
+          "shares_split_factor": 1.0,
+          "shares_outstanding": 14776353000.0,
+          "market_cap_at_filing": 3992526251541.0,
+          "size_bucket": "large"
+        },
+        "company_valuation": {
+          "cik": "0000320193",
+          "name": "Apple Inc.",
+          "ticker": "AAPL",
+          "exchange": "Nasdaq",
+          "ticker_match": "exact",
+          "sic": 3571,
+          "sic_major_group": "35 Industrial & Commercial Machinery & Computer Equipment",
+          "sic_division": "Manufacturing",
+          "adsh": "0000320193-25-000079",
+          "fy": 2025,
+          "period": "2025-09-30",
+          "filed": "2025-10-31",
+          "accepted": "2025-10-31T06:01:00",
+          "accepted_after_close": false,
+          "reaction_date": "2025-10-31",
+          "price_date": "2025-10-31",
+          "price": 269.17,
+          "eps_diluted": 7.46,
+          "eps_diluted_as_filed": 7.46,
+          "revenue_annual": 416161000000.0,
+          "net_income_annual": 112010000000.0,
+          "diluted_shares": 15004697000.0,
+          "diluted_shares_as_filed": 15004697000.0,
+          "shares_scale_applied": 1.0,
+          "cover_shares": 14776353000.0,
+          "cover_shares_date": "2025-10-17",
+          "cover_shares_scale_applied": 1.0,
+          "shares_outstanding_as_filed": 14776353000.0,
+          "shares_source": "companyfacts_cover",
+          "shares_outstanding": 14776353000.0,
+          "split_check_method": "restated_fact",
+          "split_ref_adsh": "0000320193-26-000020",
+          "split_ref_tag": "CommonStockSharesOutstanding",
+          "split_share_ratio": 1.0,
+          "split_factor": 1.0,
+          "split_suspected": false,
+          "split_unconfirmed": false,
+          "market_cap": 3977350937010.0,
+          "size_bucket": "large",
+          "pe_ratio": 36.08176943699732,
+          "pe_meaningful": true,
+          "pe_extreme": false,
+          "ps_ratio": 9.557240916400144,
+          "ps_extreme": false
+        }
+      },
+      "changes": [
+        {
+          "field": "CIK",
+          "source": "fsds.sub.cik = '320193'; Mongo _id = '0000320193', JSON cik = 320,193",
+          "bronze": "'320193'; JSON line _id '0000320193'",
+          "silver": "fsds_sub.cik = '0000320193' (cik_int = 320193); companyfacts_companies.cik = '0000320193'",
+          "gold": "'0000320193'"
+        },
+        {
+          "field": "Company name",
+          "source": "FSDS 'APPLE INC'; companyfacts entityName 'Apple Inc.'",
+          "bronze": "'APPLE INC'",
+          "silver": "entity_name_normalized = 'APPLE INC.'",
+          "gold": "'Apple Inc.'"
+        },
+        {
+          "field": "Ticker",
+          "source": "fsds.sub.instance 'aapl-20250927_htm.xml'; prices.daily 'AAPL.US'",
+          "bronze": "instance 'aapl-20250927_htm.xml'; Stooq 'AAPL.US'",
+          "silver": "instance_ticker_raw 'aapl' \u2192 instance_ticker 'AAPL'; Stooq ticker 'AAPL'",
+          "gold": "'AAPL' (ticker_match 'exact', exchange 'Nasdaq' from Stooq folder)"
+        },
+        {
+          "field": "Cover-page shares",
+          "source": "Mongo facts.dei.EntityCommonStockSharesOutstanding with accn = adsh: 14,776,353,000.00 (end '2025-10-17', 1 value(s))",
+          "bronze": "same value in the JSON line: 14,776,353,000.00",
+          "silver": "companyfacts_facts.val = [14,776,353,000.000000] (decimal)",
+          "gold": "cover_shares 14,776,353,000.00; shares_source 'companyfacts_cover'"
+        },
+        {
+          "field": "Form",
+          "source": "'10-K'",
+          "bronze": "'10-K'",
+          "silver": "'10-K'",
+          "gold": "'10-K'"
+        },
+        {
+          "field": "Period",
+          "source": "'20250930' (text)",
+          "bronze": "'20250930'",
+          "silver": "2025-09-30 (DATE)",
+          "gold": "2025-09-30"
+        },
+        {
+          "field": "Filed",
+          "source": "'20251031' (text)",
+          "bronze": "'20251031'",
+          "silver": "2025-10-31 (DATE)",
+          "gold": "2025-10-31"
+        },
+        {
+          "field": "Accepted (ET wall-clock)",
+          "source": "'2025-10-31 06:01:00.0' (text)",
+          "bronze": "'2025-10-31 06:01:00.0'",
+          "silver": "2025-10-31T06:01:00 (TIMESTAMP, digits unchanged)",
+          "gold": "2025-10-31T06:01:00 (TIMESTAMP_NTZ); after the 16:00 close: false; reaction_date 2025-10-31"
+        },
+        {
+          "field": "SIC",
+          "source": "FSDS '3571' (text)",
+          "bronze": "'3571'",
+          "silver": "sic = 3571 (int)",
+          "gold": "3571, '35 Industrial & Commercial Machinery & Computer Equipment', 'Manufacturing'"
+        }
+      ],
+      "recomputed": [
+        {
+          "gold_table": "filing_returns",
+          "field": "ticker",
+          "from_source": "AAPL",
+          "gold": "AAPL",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "ticker_match",
+          "from_source": "exact",
+          "gold": "exact",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "exchange",
+          "from_source": "Nasdaq",
+          "gold": "Nasdaq",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "sic_major_group",
+          "from_source": "35 Industrial & Commercial Machinery & Computer Equipment",
+          "gold": "35 Industrial & Commercial Machinery & Computer Equipment",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "instance_ticker",
+          "from_source": "AAPL",
+          "gold": "AAPL",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "accepted",
+          "from_source": "2025-10-31T06:01:00",
+          "gold": "2025-10-31T06:01:00",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "accepted_after_close",
+          "from_source": false,
+          "gold": false,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "reaction_date",
+          "from_source": "2025-10-31",
+          "gold": "2025-10-31",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "revenue_tag",
+          "from_source": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "gold": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "revenue_current",
+          "from_source": 416161000000.0,
+          "gold": 416161000000.0,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "revenue_prior_year",
+          "from_source": 391035000000.0,
+          "gold": 391035000000.0,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "revenue_yoy_growth",
+          "from_source": 0.0642551178283274,
+          "gold": 0.0642551178283274,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "net_income_current",
+          "from_source": 112010000000.0,
+          "gold": 112010000000.0,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "net_income_prior_year",
+          "from_source": 93736000000.0,
+          "gold": 93736000000.0,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "net_income_yoy_growth",
+          "from_source": 0.19495177946573355,
+          "gold": 0.19495177946573355,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "base_price_date",
+          "from_source": "2025-10-30",
+          "gold": "2025-10-30",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "base_close",
+          "from_source": 270.197,
+          "gold": 270.197,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "ret_1d",
+          "from_source": -0.0038009304322401682,
+          "gold": -0.0038009304322401682,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "ret_5d",
+          "from_source": -0.006010429427417807,
+          "gold": -0.006010429427417807,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "ret_30d",
+          "from_source": 0.026340040785056917,
+          "gold": 0.026340040785056917,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "cover_shares",
+          "from_source": 14776353000.0,
+          "gold": 14776353000.0,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "cover_shares_scale_applied",
+          "from_source": 1.0,
+          "gold": 1.0,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "shares_source",
+          "from_source": "companyfacts_cover",
+          "gold": "companyfacts_cover",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "shares_split_factor",
+          "from_source": 1.0,
+          "gold": 1.0,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "shares_outstanding",
+          "from_source": 14776353000.0,
+          "gold": 14776353000.0,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "market_cap_at_filing",
+          "from_source": 3992526251541.0,
+          "gold": 3992526251541.0,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "size_bucket",
+          "from_source": "large",
+          "gold": "large",
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "ticker",
+          "from_source": "AAPL",
+          "gold": "AAPL",
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "ticker_match",
+          "from_source": "exact",
+          "gold": "exact",
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "exchange",
+          "from_source": "Nasdaq",
+          "gold": "Nasdaq",
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "sic_major_group",
+          "from_source": "35 Industrial & Commercial Machinery & Computer Equipment",
+          "gold": "35 Industrial & Commercial Machinery & Computer Equipment",
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "accepted",
+          "from_source": "2025-10-31T06:01:00",
+          "gold": "2025-10-31T06:01:00",
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "accepted_after_close",
+          "from_source": false,
+          "gold": false,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "reaction_date",
+          "from_source": "2025-10-31",
+          "gold": "2025-10-31",
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "price_date",
+          "from_source": "2025-10-31",
+          "gold": "2025-10-31",
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "price",
+          "from_source": 269.17,
+          "gold": 269.17,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "eps_diluted_as_filed",
+          "from_source": 7.46,
+          "gold": 7.46,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "eps_diluted",
+          "from_source": 7.46,
+          "gold": 7.46,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "revenue_annual",
+          "from_source": 416161000000.0,
+          "gold": 416161000000.0,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "net_income_annual",
+          "from_source": 112010000000.0,
+          "gold": 112010000000.0,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "shares_scale_applied",
+          "from_source": 1.0,
+          "gold": 1.0,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "diluted_shares_as_filed",
+          "from_source": 15004697000.0,
+          "gold": 15004697000.0,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "split_check_method",
+          "from_source": "restated_fact",
+          "gold": "restated_fact",
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "split_ref_adsh",
+          "from_source": "0000320193-26-000020",
+          "gold": "0000320193-26-000020",
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "split_ref_tag",
+          "from_source": "CommonStockSharesOutstanding",
+          "gold": "CommonStockSharesOutstanding",
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "split_share_ratio",
+          "from_source": 1.0,
+          "gold": 1.0,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "split_factor",
+          "from_source": 1.0,
+          "gold": 1.0,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "split_unconfirmed",
+          "from_source": false,
+          "gold": false,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "diluted_shares",
+          "from_source": 15004697000.0,
+          "gold": 15004697000.0,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "cover_shares",
+          "from_source": 14776353000.0,
+          "gold": 14776353000.0,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "cover_shares_scale_applied",
+          "from_source": 1.0,
+          "gold": 1.0,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "shares_outstanding_as_filed",
+          "from_source": 14776353000.0,
+          "gold": 14776353000.0,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "shares_source",
+          "from_source": "companyfacts_cover",
+          "gold": "companyfacts_cover",
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "shares_outstanding",
+          "from_source": 14776353000.0,
+          "gold": 14776353000.0,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "market_cap",
+          "from_source": 3977350937010.0,
+          "gold": 3977350937010.0,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "size_bucket",
+          "from_source": "large",
+          "gold": "large",
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "pe_ratio",
+          "from_source": 36.08176943699732,
+          "gold": 36.08176943699732,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "pe_extreme",
+          "from_source": false,
+          "gold": false,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "ps_ratio",
+          "from_source": 9.557240916400144,
+          "gold": 9.557240916400144,
+          "match": true
+        }
+      ]
+    },
+    {
+      "label": "Microsoft FY2026 Q3 10-Q \u2192 gold.filing_returns",
+      "why": "Quarterly filing: revenue and net income for the quarter and the same quarter a year earlier, and the Stooq closes behind ret_1d/5d/30d. The adsh prefix is the filing agent's CIK, not Microsoft's, so the cik join must come from fsds_sub; the companyfacts shares fact is matched on accn = adsh within cik 0000789019.",
+      "adsh": "0001193125-26-191507",
+      "cik": "0000789019",
+      "ticker": "MSFT",
+      "form": "10-Q",
+      "gold_table": "filing_returns",
+      "status": "PASS",
+      "problems": [],
+      "ticker_derivation": {
+        "instance": "msft-20260331_htm.xml",
+        "prefix": "MSFT",
+        "ticker": "MSFT",
+        "match": "exact",
+        "company_ticker_from_adsh": "0001193125-26-323660",
+        "stooq_raw": "MSFT.US"
+      },
+      "split_for_shares": {
+        "latest_10k": "0001193125-26-323660",
+        "latest_10k_split_factor": 1.0,
+        "applies_to_this_filing": 1.0
+      },
+      "source": {
+        "postgres_fsds_sub": {
+          "adsh": "0001193125-26-191507",
+          "cik": "789019",
+          "name": "MICROSOFT CORP",
+          "sic": "7372",
+          "form": "10-Q",
+          "period": "20260331",
+          "fy": "2026",
+          "fp": "Q3",
+          "filed": "20260429",
+          "accepted": "2026-04-29 16:06:00.0",
+          "instance": "msft-20260331_htm.xml",
+          "source_quarter": "2026q2"
+        },
+        "postgres_fsds_num": [
+          {
+            "role": "current",
+            "tag": "CommonStockSharesOutstanding",
+            "version": "us-gaap/2025",
+            "ddate": "20260331",
+            "qtrs": "0",
+            "uom": "shares",
+            "segments": null,
+            "coreg": null,
+            "value": "7429000000.0000",
+            "source_quarter": "2026q2"
+          },
+          {
+            "role": "current",
+            "tag": "EarningsPerShareDiluted",
+            "version": "us-gaap/2025",
+            "ddate": "20260331",
+            "qtrs": "1",
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "4.2700",
+            "source_quarter": "2026q2"
+          },
+          {
+            "role": "prior year",
+            "tag": "EarningsPerShareDiluted",
+            "version": "us-gaap/2025",
+            "ddate": "20250331",
+            "qtrs": "1",
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "3.4600",
+            "source_quarter": "2026q2"
+          },
+          {
+            "role": "current",
+            "tag": "NetIncomeLoss",
+            "version": "us-gaap/2025",
+            "ddate": "20260331",
+            "qtrs": "1",
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "31778000000.0000",
+            "source_quarter": "2026q2"
+          },
+          {
+            "role": "prior year",
+            "tag": "NetIncomeLoss",
+            "version": "us-gaap/2025",
+            "ddate": "20250331",
+            "qtrs": "1",
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "25824000000.0000",
+            "source_quarter": "2026q2"
+          },
+          {
+            "role": "current",
+            "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "version": "us-gaap/2025",
+            "ddate": "20260331",
+            "qtrs": "1",
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "82886000000.0000",
+            "source_quarter": "2026q2"
+          },
+          {
+            "role": "prior year",
+            "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "version": "us-gaap/2025",
+            "ddate": "20250331",
+            "qtrs": "1",
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "70066000000.0000",
+            "source_quarter": "2026q2"
+          },
+          {
+            "role": "current",
+            "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+            "version": "us-gaap/2025",
+            "ddate": "20260331",
+            "qtrs": "1",
+            "uom": "shares",
+            "segments": null,
+            "coreg": null,
+            "value": "7445000000.0000",
+            "source_quarter": "2026q2"
+          },
+          {
+            "role": "prior year",
+            "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+            "version": "us-gaap/2025",
+            "ddate": "20250331",
+            "qtrs": "1",
+            "uom": "shares",
+            "segments": null,
+            "coreg": null,
+            "value": "7461000000.0000",
+            "source_quarter": "2026q2"
+          }
+        ],
+        "mongo_edgar_companyfacts": {
+          "_id": "0000789019",
+          "cik": 789019,
+          "entityName": "MICROSOFT CORP",
+          "taxonomies": [
+            "dei",
+            "ecd",
+            "ffd",
+            "us-gaap"
+          ],
+          "tags": 578,
+          "facts.dei.EntityCommonStockSharesOutstanding.units.shares values (all filings)": 69
+        },
+        "mongo_cover_shares": [
+          {
+            "end": "2026-04-23",
+            "val": 7428434704,
+            "accn": "0001193125-26-191507",
+            "fy": 2026,
+            "fp": "Q3",
+            "form": "10-Q",
+            "filed": "2026-04-29",
+            "frame": "CY2026Q1I"
+          }
+        ],
+        "postgres_prices_daily": [
+          {
+            "pick": "base",
+            "ticker": "MSFT.US",
+            "date": "20260429",
+            "close": "421.932",
+            "source_file": "data/daily/us/nasdaq stocks/2/msft.us.txt"
+          },
+          {
+            "pick": "day 1",
+            "ticker": "MSFT.US",
+            "date": "20260430",
+            "close": "405.351",
+            "source_file": "data/daily/us/nasdaq stocks/2/msft.us.txt"
+          },
+          {
+            "pick": "day 5",
+            "ticker": "MSFT.US",
+            "date": "20260506",
+            "close": "411.494",
+            "source_file": "data/daily/us/nasdaq stocks/2/msft.us.txt"
+          },
+          {
+            "pick": "day 30",
+            "ticker": "MSFT.US",
+            "date": "20260611",
+            "close": "388.856",
+            "source_file": "data/daily/us/nasdaq stocks/2/msft.us.txt"
+          }
+        ]
+      },
+      "bronze": {
+        "fsds_sub": {
+          "object": "s3://ds4300-lake/raw/fsds_sub/2026-12-11/part-20261211T193449Z-c3f594-00000.parquet",
+          "row": {
+            "adsh": "0001193125-26-191507",
+            "cik": "789019",
+            "name": "MICROSOFT CORP",
+            "sic": "7372",
+            "form": "10-Q",
+            "period": "20260331",
+            "fy": "2026",
+            "fp": "Q3",
+            "filed": "20260429",
+            "accepted": "2026-04-29 16:06:00.0",
+            "instance": "msft-20260331_htm.xml",
+            "source_quarter": "2026q2"
+          },
+          "identical_to_source_all_columns": true,
+          "load_date": "2026-12-11"
+        },
+        "fsds_num": {
+          "rows": [
+            {
+              "object": "part-20261211T193449Z-3bb695-00008.parquet",
+              "tag": "CommonStockSharesOutstanding",
+              "version": "us-gaap/2025",
+              "ddate": "20260331",
+              "qtrs": "0",
+              "uom": "shares",
+              "segments": null,
+              "coreg": null,
+              "value": "7429000000.0000",
+              "source_quarter": "2026q2"
+            },
+            {
+              "object": "part-20261211T193449Z-3bb695-00008.parquet",
+              "tag": "EarningsPerShareDiluted",
+              "version": "us-gaap/2025",
+              "ddate": "20250331",
+              "qtrs": "1",
+              "uom": "USD",
+              "segments": null,
+              "coreg": null,
+              "value": "3.4600",
+              "source_quarter": "2026q2"
+            },
+            {
+              "object": "part-20261211T193449Z-3bb695-00008.parquet",
+              "tag": "EarningsPerShareDiluted",
+              "version": "us-gaap/2025",
+              "ddate": "20260331",
+              "qtrs": "1",
+              "uom": "USD",
+              "segments": null,
+              "coreg": null,
+              "value": "4.2700",
+              "source_quarter": "2026q2"
+            },
+            {
+              "object": "part-20261211T193449Z-3bb695-00008.parquet",
+              "tag": "NetIncomeLoss",
+              "version": "us-gaap/2025",
+              "ddate": "20250331",
+              "qtrs": "1",
+              "uom": "USD",
+              "segments": null,
+              "coreg": null,
+              "value": "25824000000.0000",
+              "source_quarter": "2026q2"
+            },
+            {
+              "object": "part-20261211T193449Z-3bb695-00008.parquet",
+              "tag": "NetIncomeLoss",
+              "version": "us-gaap/2025",
+              "ddate": "20260331",
+              "qtrs": "1",
+              "uom": "USD",
+              "segments": null,
+              "coreg": null,
+              "value": "31778000000.0000",
+              "source_quarter": "2026q2"
+            },
+            {
+              "object": "part-20261211T193449Z-3bb695-00008.parquet",
+              "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+              "version": "us-gaap/2025",
+              "ddate": "20250331",
+              "qtrs": "1",
+              "uom": "USD",
+              "segments": null,
+              "coreg": null,
+              "value": "70066000000.0000",
+              "source_quarter": "2026q2"
+            },
+            {
+              "object": "part-20261211T193449Z-3bb695-00008.parquet",
+              "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+              "version": "us-gaap/2025",
+              "ddate": "20260331",
+              "qtrs": "1",
+              "uom": "USD",
+              "segments": null,
+              "coreg": null,
+              "value": "82886000000.0000",
+              "source_quarter": "2026q2"
+            },
+            {
+              "object": "part-20261211T193449Z-3bb695-00008.parquet",
+              "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+              "version": "us-gaap/2025",
+              "ddate": "20250331",
+              "qtrs": "1",
+              "uom": "shares",
+              "segments": null,
+              "coreg": null,
+              "value": "7461000000.0000",
+              "source_quarter": "2026q2"
+            },
+            {
+              "object": "part-20261211T193449Z-3bb695-00008.parquet",
+              "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+              "version": "us-gaap/2025",
+              "ddate": "20260331",
+              "qtrs": "1",
+              "uom": "shares",
+              "segments": null,
+              "coreg": null,
+              "value": "7445000000.0000",
+              "source_quarter": "2026q2"
+            }
+          ],
+          "rows_for_adsh_and_tags": 94,
+          "identical_to_source": true,
+          "load_date": "2026-12-11"
+        },
+        "edgar_companyfacts": {
+          "object": "s3://ds4300-lake/raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00010.jsonl.gz",
+          "line_chars": 4937977,
+          "identical_to_source_document": true,
+          "cover_shares": 7428434704.0,
+          "load_date": "2026-12-11"
+        },
+        "stooq_prices": {
+          "rows": [
+            {
+              "pick": "base",
+              "object": "part-20261211T193526Z-63aefd-00001.parquet",
+              "ticker": "MSFT.US",
+              "date": "20260429",
+              "close": "421.932",
+              "source_file": "data/daily/us/nasdaq stocks/2/msft.us.txt"
+            },
+            {
+              "pick": "day 1",
+              "object": "part-20261211T193526Z-63aefd-00001.parquet",
+              "ticker": "MSFT.US",
+              "date": "20260430",
+              "close": "405.351",
+              "source_file": "data/daily/us/nasdaq stocks/2/msft.us.txt"
+            },
+            {
+              "pick": "day 5",
+              "object": "part-20261211T193526Z-63aefd-00001.parquet",
+              "ticker": "MSFT.US",
+              "date": "20260506",
+              "close": "411.494",
+              "source_file": "data/daily/us/nasdaq stocks/2/msft.us.txt"
+            },
+            {
+              "pick": "day 30",
+              "object": "part-20261211T193526Z-63aefd-00001.parquet",
+              "ticker": "MSFT.US",
+              "date": "20260611",
+              "close": "388.856",
+              "source_file": "data/daily/us/nasdaq stocks/2/msft.us.txt"
+            }
+          ],
+          "rows_for_ticker": 487,
+          "identical_to_source": true,
+          "load_date": "2026-12-11"
+        }
+      },
+      "silver": {
+        "fsds_sub": {
+          "adsh": "0001193125-26-191507",
+          "cik": "0000789019",
+          "cik_int": 789019,
+          "name": "MICROSOFT CORP",
+          "name_normalized": "MICROSOFT CORP",
+          "sic": 7372,
+          "form": "10-Q",
+          "period": "2026-03-31",
+          "fy": 2026,
+          "fp": "Q3",
+          "filed": "2026-04-29",
+          "accepted": "2026-04-29T16:06:00",
+          "instance": "msft-20260331_htm.xml",
+          "instance_ticker_raw": "msft",
+          "instance_ticker": "MSFT",
+          "source_quarter": "2026q2",
+          "is_duplicate": false
+        },
+        "fsds_num": [
+          {
+            "adsh": "0001193125-26-191507",
+            "tag": "CommonStockSharesOutstanding",
+            "version": "us-gaap/2025",
+            "ddate": "2026-03-31",
+            "qtrs": 0,
+            "uom": "shares",
+            "segments": null,
+            "coreg": null,
+            "value": "7429000000.0000",
+            "is_duplicate": false
+          },
+          {
+            "adsh": "0001193125-26-191507",
+            "tag": "EarningsPerShareDiluted",
+            "version": "us-gaap/2025",
+            "ddate": "2025-03-31",
+            "qtrs": 1,
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "3.4600",
+            "is_duplicate": false
+          },
+          {
+            "adsh": "0001193125-26-191507",
+            "tag": "EarningsPerShareDiluted",
+            "version": "us-gaap/2025",
+            "ddate": "2026-03-31",
+            "qtrs": 1,
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "4.2700",
+            "is_duplicate": false
+          },
+          {
+            "adsh": "0001193125-26-191507",
+            "tag": "NetIncomeLoss",
+            "version": "us-gaap/2025",
+            "ddate": "2025-03-31",
+            "qtrs": 1,
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "25824000000.0000",
+            "is_duplicate": false
+          },
+          {
+            "adsh": "0001193125-26-191507",
+            "tag": "NetIncomeLoss",
+            "version": "us-gaap/2025",
+            "ddate": "2026-03-31",
+            "qtrs": 1,
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "31778000000.0000",
+            "is_duplicate": false
+          },
+          {
+            "adsh": "0001193125-26-191507",
+            "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "version": "us-gaap/2025",
+            "ddate": "2025-03-31",
+            "qtrs": 1,
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "70066000000.0000",
+            "is_duplicate": false
+          },
+          {
+            "adsh": "0001193125-26-191507",
+            "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "version": "us-gaap/2025",
+            "ddate": "2026-03-31",
+            "qtrs": 1,
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "82886000000.0000",
+            "is_duplicate": false
+          },
+          {
+            "adsh": "0001193125-26-191507",
+            "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+            "version": "us-gaap/2025",
+            "ddate": "2025-03-31",
+            "qtrs": 1,
+            "uom": "shares",
+            "segments": null,
+            "coreg": null,
+            "value": "7461000000.0000",
+            "is_duplicate": false
+          },
+          {
+            "adsh": "0001193125-26-191507",
+            "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+            "version": "us-gaap/2025",
+            "ddate": "2026-03-31",
+            "qtrs": 1,
+            "uom": "shares",
+            "segments": null,
+            "coreg": null,
+            "value": "7445000000.0000",
+            "is_duplicate": false
+          }
+        ],
+        "companyfacts_companies": {
+          "cik": "0000789019",
+          "cik_int": 789019,
+          "entity_name": "MICROSOFT CORP",
+          "entity_name_normalized": "MICROSOFT CORP",
+          "taxonomy_count": 4,
+          "tag_count": 578,
+          "fact_count": 33058,
+          "facts_in_scope": 3854,
+          "is_duplicate": false
+        },
+        "companyfacts_facts": [
+          {
+            "cik": "0000789019",
+            "taxonomy": "dei",
+            "tag": "EntityCommonStockSharesOutstanding",
+            "unit": "shares",
+            "period_start": null,
+            "period_end": "2026-04-23",
+            "val": "7428434704.000000",
+            "accn": "0001193125-26-191507",
+            "fy": 2026,
+            "fp": "Q3",
+            "form": "10-Q",
+            "filed": "2026-04-29",
+            "frame": "CY2026Q1I",
+            "is_duplicate": false
+          }
+        ],
+        "stooq_prices": [
+          {
+            "pick": "base",
+            "ticker": "MSFT",
+            "ticker_raw": "MSFT.US",
+            "trade_date": "2026-04-29",
+            "close": 421.932,
+            "source_file": "data/daily/us/nasdaq stocks/2/msft.us.txt"
+          },
+          {
+            "pick": "day 1",
+            "ticker": "MSFT",
+            "ticker_raw": "MSFT.US",
+            "trade_date": "2026-04-30",
+            "close": 405.351,
+            "source_file": "data/daily/us/nasdaq stocks/2/msft.us.txt"
+          },
+          {
+            "pick": "day 5",
+            "ticker": "MSFT",
+            "ticker_raw": "MSFT.US",
+            "trade_date": "2026-05-06",
+            "close": 411.494,
+            "source_file": "data/daily/us/nasdaq stocks/2/msft.us.txt"
+          },
+          {
+            "pick": "day 30",
+            "ticker": "MSFT",
+            "ticker_raw": "MSFT.US",
+            "trade_date": "2026-06-11",
+            "close": 388.856,
+            "source_file": "data/daily/us/nasdaq stocks/2/msft.us.txt"
+          }
+        ]
+      },
+      "gold": {
+        "filing_returns": {
+          "adsh": "0001193125-26-191507",
+          "cik": "0000789019",
+          "company_name": "MICROSOFT CORP",
+          "ticker": "MSFT",
+          "exchange": "Nasdaq",
+          "ticker_match": "exact",
+          "instance_ticker": "MSFT",
+          "sic": 7372,
+          "sic_major_group": "73 Business Services",
+          "sic_division": "Services",
+          "form": "10-Q",
+          "fy": 2026,
+          "fp": "Q3",
+          "period": "2026-03-31",
+          "filed": "2026-04-29",
+          "accepted": "2026-04-29T16:06:00",
+          "accepted_after_close": true,
+          "reaction_date": "2026-04-30",
+          "revenue_tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "revenue_current": 82886000000.0,
+          "revenue_prior_year": 70066000000.0,
+          "revenue_yoy_growth": 0.1829703422487369,
+          "net_income_current": 31778000000.0,
+          "net_income_prior_year": 25824000000.0,
+          "net_income_yoy_change": 5954000000.0,
+          "net_income_yoy_growth": 0.23056071871127634,
+          "growth_bucket": "both_up",
+          "base_price_date": "2026-04-29",
+          "base_close": 421.932,
+          "ret_1d": -0.03929780154148066,
+          "ret_5d": -0.024738583468426167,
+          "ret_30d": -0.07839177877003878,
+          "cover_shares": 7428434704.0,
+          "cover_shares_scale_applied": 1.0,
+          "shares_source": "companyfacts_cover",
+          "shares_split_factor": 1.0,
+          "shares_outstanding": 7428434704.0,
+          "market_cap_at_filing": 3134294311528.128,
+          "size_bucket": "large"
+        },
+        "company_valuation": null
+      },
+      "changes": [
+        {
+          "field": "CIK",
+          "source": "fsds.sub.cik = '789019'; Mongo _id = '0000789019', JSON cik = 789,019",
+          "bronze": "'789019'; JSON line _id '0000789019'",
+          "silver": "fsds_sub.cik = '0000789019' (cik_int = 789019); companyfacts_companies.cik = '0000789019'",
+          "gold": "'0000789019'"
+        },
+        {
+          "field": "Company name",
+          "source": "FSDS 'MICROSOFT CORP'; companyfacts entityName 'MICROSOFT CORP'",
+          "bronze": "'MICROSOFT CORP'",
+          "silver": "entity_name_normalized = 'MICROSOFT CORP'",
+          "gold": "'MICROSOFT CORP'"
+        },
+        {
+          "field": "Ticker",
+          "source": "fsds.sub.instance 'msft-20260331_htm.xml'; prices.daily 'MSFT.US'",
+          "bronze": "instance 'msft-20260331_htm.xml'; Stooq 'MSFT.US'",
+          "silver": "instance_ticker_raw 'msft' \u2192 instance_ticker 'MSFT'; Stooq ticker 'MSFT'",
+          "gold": "'MSFT' (ticker_match 'exact', exchange 'Nasdaq' from Stooq folder)"
+        },
+        {
+          "field": "Cover-page shares",
+          "source": "Mongo facts.dei.EntityCommonStockSharesOutstanding with accn = adsh: 7,428,434,704.00 (end '2026-04-23', 1 value(s))",
+          "bronze": "same value in the JSON line: 7,428,434,704.00",
+          "silver": "companyfacts_facts.val = [7,428,434,704.000000] (decimal)",
+          "gold": "cover_shares 7,428,434,704.00; shares_source 'companyfacts_cover'"
+        },
+        {
+          "field": "Form",
+          "source": "'10-Q'",
+          "bronze": "'10-Q'",
+          "silver": "'10-Q'",
+          "gold": "'10-Q'"
+        },
+        {
+          "field": "Period",
+          "source": "'20260331' (text)",
+          "bronze": "'20260331'",
+          "silver": "2026-03-31 (DATE)",
+          "gold": "2026-03-31"
+        },
+        {
+          "field": "Filed",
+          "source": "'20260429' (text)",
+          "bronze": "'20260429'",
+          "silver": "2026-04-29 (DATE)",
+          "gold": "2026-04-29"
+        },
+        {
+          "field": "Accepted (ET wall-clock)",
+          "source": "'2026-04-29 16:06:00.0' (text)",
+          "bronze": "'2026-04-29 16:06:00.0'",
+          "silver": "2026-04-29T16:06:00 (TIMESTAMP, digits unchanged)",
+          "gold": "2026-04-29T16:06:00 (TIMESTAMP_NTZ); after the 16:00 close: true; reaction_date 2026-04-30"
+        },
+        {
+          "field": "SIC",
+          "source": "FSDS '7372' (text)",
+          "bronze": "'7372'",
+          "silver": "sic = 7372 (int)",
+          "gold": "7372, '73 Business Services', 'Services'"
+        }
+      ],
+      "recomputed": [
+        {
+          "gold_table": "filing_returns",
+          "field": "ticker",
+          "from_source": "MSFT",
+          "gold": "MSFT",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "ticker_match",
+          "from_source": "exact",
+          "gold": "exact",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "exchange",
+          "from_source": "Nasdaq",
+          "gold": "Nasdaq",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "sic_major_group",
+          "from_source": "73 Business Services",
+          "gold": "73 Business Services",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "instance_ticker",
+          "from_source": "MSFT",
+          "gold": "MSFT",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "accepted",
+          "from_source": "2026-04-29T16:06:00",
+          "gold": "2026-04-29T16:06:00",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "accepted_after_close",
+          "from_source": true,
+          "gold": true,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "reaction_date",
+          "from_source": "2026-04-30",
+          "gold": "2026-04-30",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "revenue_tag",
+          "from_source": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "gold": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "revenue_current",
+          "from_source": 82886000000.0,
+          "gold": 82886000000.0,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "revenue_prior_year",
+          "from_source": 70066000000.0,
+          "gold": 70066000000.0,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "revenue_yoy_growth",
+          "from_source": 0.1829703422487369,
+          "gold": 0.1829703422487369,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "net_income_current",
+          "from_source": 31778000000.0,
+          "gold": 31778000000.0,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "net_income_prior_year",
+          "from_source": 25824000000.0,
+          "gold": 25824000000.0,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "net_income_yoy_growth",
+          "from_source": 0.23056071871127634,
+          "gold": 0.23056071871127634,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "base_price_date",
+          "from_source": "2026-04-29",
+          "gold": "2026-04-29",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "base_close",
+          "from_source": 421.932,
+          "gold": 421.932,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "ret_1d",
+          "from_source": -0.03929780154148066,
+          "gold": -0.03929780154148066,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "ret_5d",
+          "from_source": -0.024738583468426167,
+          "gold": -0.024738583468426167,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "ret_30d",
+          "from_source": -0.07839177877003878,
+          "gold": -0.07839177877003878,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "cover_shares",
+          "from_source": 7428434704.0,
+          "gold": 7428434704.0,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "cover_shares_scale_applied",
+          "from_source": 1.0,
+          "gold": 1.0,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "shares_source",
+          "from_source": "companyfacts_cover",
+          "gold": "companyfacts_cover",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "shares_split_factor",
+          "from_source": 1.0,
+          "gold": 1.0,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "shares_outstanding",
+          "from_source": 7428434704.0,
+          "gold": 7428434704.0,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "market_cap_at_filing",
+          "from_source": 3134294311528.128,
+          "gold": 3134294311528.128,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "size_bucket",
+          "from_source": "large",
+          "gold": "large",
+          "match": true
+        }
+      ]
+    },
+    {
+      "label": "Brown-Forman FY2026 10-K (ticker BF-B) \u2192 gold.company_valuation",
+      "why": "Edge case: the instance file 'bfb-20260430_htm.xml' gives the prefix 'BFB', which is not a Stooq ticker; only after removing Stooq's class separator ('BF-B' -> 'BFB') does it match BF-B. Also a short CIK (14693) that must be zero-padded to '0000014693' to match the companyfacts document, and a dual-class company with no company-level cover-page share count.",
+      "adsh": "0000014693-26-000024",
+      "cik": "0000014693",
+      "ticker": "BF-B",
+      "form": "10-K",
+      "gold_table": "company_valuation",
+      "status": "PASS",
+      "problems": [],
+      "ticker_derivation": {
+        "instance": "bfb-20260430_htm.xml",
+        "prefix": "BFB",
+        "ticker": "BF-B",
+        "match": "squashed",
+        "company_ticker_from_adsh": "0000014693-26-000052",
+        "stooq_raw": "BF-B.US"
+      },
+      "split_for_shares": {
+        "latest_10k": "0000014693-26-000024",
+        "latest_10k_split_factor": 1.0,
+        "applies_to_this_filing": 1.0
+      },
+      "source": {
+        "postgres_fsds_sub": {
+          "adsh": "0000014693-26-000024",
+          "cik": "14693",
+          "name": "BROWN FORMAN CORP",
+          "sic": "2080",
+          "form": "10-K",
+          "period": "20260430",
+          "fy": "2026",
+          "fp": "FY",
+          "filed": "20260612",
+          "accepted": "2026-06-12 16:02:00.0",
+          "instance": "bfb-20260430_htm.xml",
+          "source_quarter": "2026q2"
+        },
+        "postgres_fsds_num": [
+          {
+            "role": "current",
+            "tag": "EarningsPerShareDiluted",
+            "version": "us-gaap/2025",
+            "ddate": "20260430",
+            "qtrs": "4",
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "1.5300",
+            "source_quarter": "2026q2"
+          },
+          {
+            "role": "prior year",
+            "tag": "EarningsPerShareDiluted",
+            "version": "us-gaap/2025",
+            "ddate": "20250430",
+            "qtrs": "4",
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "1.8400",
+            "source_quarter": "2026q2"
+          },
+          {
+            "role": "current",
+            "tag": "NetIncomeLoss",
+            "version": "us-gaap/2025",
+            "ddate": "20260430",
+            "qtrs": "4",
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "715000000.0000",
+            "source_quarter": "2026q2"
+          },
+          {
+            "role": "prior year",
+            "tag": "NetIncomeLoss",
+            "version": "us-gaap/2025",
+            "ddate": "20250430",
+            "qtrs": "4",
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "869000000.0000",
+            "source_quarter": "2026q2"
+          },
+          {
+            "role": "current",
+            "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "version": "us-gaap/2025",
+            "ddate": "20260430",
+            "qtrs": "4",
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "3928000000.0000",
+            "source_quarter": "2026q2"
+          },
+          {
+            "role": "prior year",
+            "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "version": "us-gaap/2025",
+            "ddate": "20250430",
+            "qtrs": "4",
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "3975000000.0000",
+            "source_quarter": "2026q2"
+          }
+        ],
+        "mongo_edgar_companyfacts": {
+          "_id": "0000014693",
+          "cik": 14693,
+          "entityName": "Brown-Forman Corporation",
+          "taxonomies": [
+            "dei",
+            "ecd",
+            "ffd",
+            "invest",
+            "us-gaap"
+          ],
+          "tags": 474,
+          "facts.dei.EntityCommonStockSharesOutstanding.units.shares values (all filings)": 0
+        },
+        "mongo_cover_shares": [],
+        "postgres_prices_daily": [
+          {
+            "pick": "base",
+            "ticker": "BF-B.US",
+            "date": "20260612",
+            "close": "26.5749",
+            "source_file": "data/daily/us/nyse stocks/1/bf-b.us.txt"
+          },
+          {
+            "pick": "day 1",
+            "ticker": "BF-B.US",
+            "date": "20260615",
+            "close": "26.5061",
+            "source_file": "data/daily/us/nyse stocks/1/bf-b.us.txt"
+          },
+          {
+            "pick": "day 5",
+            "ticker": "BF-B.US",
+            "date": "20260622",
+            "close": "26.8209",
+            "source_file": "data/daily/us/nyse stocks/1/bf-b.us.txt"
+          },
+          {
+            "pick": "day 30",
+            "ticker": "BF-B.US",
+            "date": "20260728",
+            "close": "28.4345",
+            "source_file": "data/daily/us/nyse stocks/1/bf-b.us.txt"
+          }
+        ]
+      },
+      "bronze": {
+        "fsds_sub": {
+          "object": "s3://ds4300-lake/raw/fsds_sub/2026-12-11/part-20261211T193449Z-c3f594-00000.parquet",
+          "row": {
+            "adsh": "0000014693-26-000024",
+            "cik": "14693",
+            "name": "BROWN FORMAN CORP",
+            "sic": "2080",
+            "form": "10-K",
+            "period": "20260430",
+            "fy": "2026",
+            "fp": "FY",
+            "filed": "20260612",
+            "accepted": "2026-06-12 16:02:00.0",
+            "instance": "bfb-20260430_htm.xml",
+            "source_quarter": "2026q2"
+          },
+          "identical_to_source_all_columns": true,
+          "load_date": "2026-12-11"
+        },
+        "fsds_num": {
+          "rows": [
+            {
+              "object": "part-20261211T193449Z-3bb695-00007.parquet",
+              "tag": "EarningsPerShareDiluted",
+              "version": "us-gaap/2025",
+              "ddate": "20250430",
+              "qtrs": "4",
+              "uom": "USD",
+              "segments": null,
+              "coreg": null,
+              "value": "1.8400",
+              "source_quarter": "2026q2"
+            },
+            {
+              "object": "part-20261211T193449Z-3bb695-00007.parquet",
+              "tag": "EarningsPerShareDiluted",
+              "version": "us-gaap/2025",
+              "ddate": "20260430",
+              "qtrs": "4",
+              "uom": "USD",
+              "segments": null,
+              "coreg": null,
+              "value": "1.5300",
+              "source_quarter": "2026q2"
+            },
+            {
+              "object": "part-20261211T193449Z-3bb695-00007.parquet",
+              "tag": "NetIncomeLoss",
+              "version": "us-gaap/2025",
+              "ddate": "20250430",
+              "qtrs": "4",
+              "uom": "USD",
+              "segments": null,
+              "coreg": null,
+              "value": "869000000.0000",
+              "source_quarter": "2026q2"
+            },
+            {
+              "object": "part-20261211T193449Z-3bb695-00007.parquet",
+              "tag": "NetIncomeLoss",
+              "version": "us-gaap/2025",
+              "ddate": "20260430",
+              "qtrs": "4",
+              "uom": "USD",
+              "segments": null,
+              "coreg": null,
+              "value": "715000000.0000",
+              "source_quarter": "2026q2"
+            },
+            {
+              "object": "part-20261211T193449Z-3bb695-00007.parquet",
+              "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+              "version": "us-gaap/2025",
+              "ddate": "20250430",
+              "qtrs": "4",
+              "uom": "USD",
+              "segments": null,
+              "coreg": null,
+              "value": "3975000000.0000",
+              "source_quarter": "2026q2"
+            },
+            {
+              "object": "part-20261211T193449Z-3bb695-00007.parquet",
+              "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+              "version": "us-gaap/2025",
+              "ddate": "20260430",
+              "qtrs": "4",
+              "uom": "USD",
+              "segments": null,
+              "coreg": null,
+              "value": "3928000000.0000",
+              "source_quarter": "2026q2"
+            }
+          ],
+          "rows_for_adsh_and_tags": 57,
+          "identical_to_source": true,
+          "load_date": "2026-12-11"
+        },
+        "edgar_companyfacts": {
+          "object": "s3://ds4300-lake/raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00000.jsonl.gz",
+          "line_chars": 3166974,
+          "identical_to_source_document": true,
+          "cover_shares": null,
+          "load_date": "2026-12-11"
+        },
+        "stooq_prices": {
+          "rows": [
+            {
+              "pick": "base",
+              "object": "part-20261211T193526Z-63aefd-00001.parquet",
+              "ticker": "BF-B.US",
+              "date": "20260612",
+              "close": "26.5749",
+              "source_file": "data/daily/us/nyse stocks/1/bf-b.us.txt"
+            },
+            {
+              "pick": "day 1",
+              "object": "part-20261211T193526Z-63aefd-00001.parquet",
+              "ticker": "BF-B.US",
+              "date": "20260615",
+              "close": "26.5061",
+              "source_file": "data/daily/us/nyse stocks/1/bf-b.us.txt"
+            },
+            {
+              "pick": "day 5",
+              "object": "part-20261211T193526Z-63aefd-00001.parquet",
+              "ticker": "BF-B.US",
+              "date": "20260622",
+              "close": "26.8209",
+              "source_file": "data/daily/us/nyse stocks/1/bf-b.us.txt"
+            },
+            {
+              "pick": "day 30",
+              "object": "part-20261211T193526Z-63aefd-00001.parquet",
+              "ticker": "BF-B.US",
+              "date": "20260728",
+              "close": "28.4345",
+              "source_file": "data/daily/us/nyse stocks/1/bf-b.us.txt"
+            }
+          ],
+          "rows_for_ticker": 487,
+          "identical_to_source": true,
+          "load_date": "2026-12-11"
+        }
+      },
+      "silver": {
+        "fsds_sub": {
+          "adsh": "0000014693-26-000024",
+          "cik": "0000014693",
+          "cik_int": 14693,
+          "name": "BROWN FORMAN CORP",
+          "name_normalized": "BROWN FORMAN CORP",
+          "sic": 2080,
+          "form": "10-K",
+          "period": "2026-04-30",
+          "fy": 2026,
+          "fp": "FY",
+          "filed": "2026-06-12",
+          "accepted": "2026-06-12T16:02:00",
+          "instance": "bfb-20260430_htm.xml",
+          "instance_ticker_raw": "bfb",
+          "instance_ticker": "BFB",
+          "source_quarter": "2026q2",
+          "is_duplicate": false
+        },
+        "fsds_num": [
+          {
+            "adsh": "0000014693-26-000024",
+            "tag": "EarningsPerShareDiluted",
+            "version": "us-gaap/2025",
+            "ddate": "2025-04-30",
+            "qtrs": 4,
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "1.8400",
+            "is_duplicate": false
+          },
+          {
+            "adsh": "0000014693-26-000024",
+            "tag": "EarningsPerShareDiluted",
+            "version": "us-gaap/2025",
+            "ddate": "2026-04-30",
+            "qtrs": 4,
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "1.5300",
+            "is_duplicate": false
+          },
+          {
+            "adsh": "0000014693-26-000024",
+            "tag": "NetIncomeLoss",
+            "version": "us-gaap/2025",
+            "ddate": "2025-04-30",
+            "qtrs": 4,
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "869000000.0000",
+            "is_duplicate": false
+          },
+          {
+            "adsh": "0000014693-26-000024",
+            "tag": "NetIncomeLoss",
+            "version": "us-gaap/2025",
+            "ddate": "2026-04-30",
+            "qtrs": 4,
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "715000000.0000",
+            "is_duplicate": false
+          },
+          {
+            "adsh": "0000014693-26-000024",
+            "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "version": "us-gaap/2025",
+            "ddate": "2025-04-30",
+            "qtrs": 4,
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "3975000000.0000",
+            "is_duplicate": false
+          },
+          {
+            "adsh": "0000014693-26-000024",
+            "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "version": "us-gaap/2025",
+            "ddate": "2026-04-30",
+            "qtrs": 4,
+            "uom": "USD",
+            "segments": null,
+            "coreg": null,
+            "value": "3928000000.0000",
+            "is_duplicate": false
+          }
+        ],
+        "companyfacts_companies": {
+          "cik": "0000014693",
+          "cik_int": 14693,
+          "entity_name": "Brown-Forman Corporation",
+          "entity_name_normalized": "BROWN-FORMAN CORPORATION",
+          "taxonomy_count": 5,
+          "tag_count": 474,
+          "fact_count": 21205,
+          "facts_in_scope": 2988,
+          "is_duplicate": false
+        },
+        "companyfacts_facts": [],
+        "stooq_prices": [
+          {
+            "pick": "base",
+            "ticker": "BF-B",
+            "ticker_raw": "BF-B.US",
+            "trade_date": "2026-06-12",
+            "close": 26.5749,
+            "source_file": "data/daily/us/nyse stocks/1/bf-b.us.txt"
+          },
+          {
+            "pick": "day 1",
+            "ticker": "BF-B",
+            "ticker_raw": "BF-B.US",
+            "trade_date": "2026-06-15",
+            "close": 26.5061,
+            "source_file": "data/daily/us/nyse stocks/1/bf-b.us.txt"
+          },
+          {
+            "pick": "day 5",
+            "ticker": "BF-B",
+            "ticker_raw": "BF-B.US",
+            "trade_date": "2026-06-22",
+            "close": 26.8209,
+            "source_file": "data/daily/us/nyse stocks/1/bf-b.us.txt"
+          },
+          {
+            "pick": "day 30",
+            "ticker": "BF-B",
+            "ticker_raw": "BF-B.US",
+            "trade_date": "2026-07-28",
+            "close": 28.4345,
+            "source_file": "data/daily/us/nyse stocks/1/bf-b.us.txt"
+          }
+        ]
+      },
+      "gold": {
+        "filing_returns": {
+          "adsh": "0000014693-26-000024",
+          "cik": "0000014693",
+          "company_name": "Brown-Forman Corporation",
+          "ticker": "BF-B",
+          "exchange": "NYSE",
+          "ticker_match": "squashed",
+          "instance_ticker": "BFB",
+          "sic": 2080,
+          "sic_major_group": "20 Food & Kindred Products",
+          "sic_division": "Manufacturing",
+          "form": "10-K",
+          "fy": 2026,
+          "fp": "FY",
+          "period": "2026-04-30",
+          "filed": "2026-06-12",
+          "accepted": "2026-06-12T16:02:00",
+          "accepted_after_close": true,
+          "reaction_date": "2026-06-13",
+          "revenue_tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "revenue_current": 3928000000.0,
+          "revenue_prior_year": 3975000000.0,
+          "revenue_yoy_growth": -0.011823899371069183,
+          "net_income_current": 715000000.0,
+          "net_income_prior_year": 869000000.0,
+          "net_income_yoy_change": -154000000.0,
+          "net_income_yoy_growth": -0.17721518987341772,
+          "growth_bucket": "both_down",
+          "base_price_date": "2026-06-12",
+          "base_close": 26.5749,
+          "ret_1d": -0.002588909083383162,
+          "ret_5d": 0.00925685515279473,
+          "ret_30d": 0.06997580423632832,
+          "cover_shares": null,
+          "cover_shares_scale_applied": null,
+          "shares_source": null,
+          "shares_split_factor": 1.0,
+          "shares_outstanding": null,
+          "market_cap_at_filing": null,
+          "size_bucket": "unknown"
+        },
+        "company_valuation": {
+          "cik": "0000014693",
+          "name": "Brown-Forman Corporation",
+          "ticker": "BF-B",
+          "exchange": "NYSE",
+          "ticker_match": "squashed",
+          "sic": 2080,
+          "sic_major_group": "20 Food & Kindred Products",
+          "sic_division": "Manufacturing",
+          "adsh": "0000014693-26-000024",
+          "fy": 2026,
+          "period": "2026-04-30",
+          "filed": "2026-06-12",
+          "accepted": "2026-06-12T16:02:00",
+          "accepted_after_close": true,
+          "reaction_date": "2026-06-13",
+          "price_date": "2026-06-15",
+          "price": 26.5061,
+          "eps_diluted": 1.53,
+          "eps_diluted_as_filed": 1.53,
+          "revenue_annual": 3928000000.0,
+          "net_income_annual": 715000000.0,
+          "diluted_shares": null,
+          "diluted_shares_as_filed": null,
+          "shares_scale_applied": 1.0,
+          "cover_shares": null,
+          "cover_shares_date": null,
+          "cover_shares_scale_applied": null,
+          "shares_outstanding_as_filed": null,
+          "shares_source": null,
+          "shares_outstanding": null,
+          "split_check_method": "none",
+          "split_ref_adsh": null,
+          "split_ref_tag": null,
+          "split_share_ratio": null,
+          "split_factor": 1.0,
+          "split_suspected": false,
+          "split_unconfirmed": false,
+          "market_cap": null,
+          "size_bucket": "unknown",
+          "pe_ratio": 17.324248366013073,
+          "pe_meaningful": true,
+          "pe_extreme": false,
+          "ps_ratio": null,
+          "ps_extreme": null
+        }
+      },
+      "changes": [
+        {
+          "field": "CIK",
+          "source": "fsds.sub.cik = '14693'; Mongo _id = '0000014693', JSON cik = 14,693",
+          "bronze": "'14693'; JSON line _id '0000014693'",
+          "silver": "fsds_sub.cik = '0000014693' (cik_int = 14693); companyfacts_companies.cik = '0000014693'",
+          "gold": "'0000014693'"
+        },
+        {
+          "field": "Company name",
+          "source": "FSDS 'BROWN FORMAN CORP'; companyfacts entityName 'Brown-Forman Corporation'",
+          "bronze": "'BROWN FORMAN CORP'",
+          "silver": "entity_name_normalized = 'BROWN-FORMAN CORPORATION'",
+          "gold": "'Brown-Forman Corporation'"
+        },
+        {
+          "field": "Ticker",
+          "source": "fsds.sub.instance 'bfb-20260430_htm.xml'; prices.daily 'BF-B.US'",
+          "bronze": "instance 'bfb-20260430_htm.xml'; Stooq 'BF-B.US'",
+          "silver": "instance_ticker_raw 'bfb' \u2192 instance_ticker 'BFB'; Stooq ticker 'BF-B'",
+          "gold": "'BF-B' (ticker_match 'squashed', exchange 'NYSE' from Stooq folder)"
+        },
+        {
+          "field": "Cover-page shares",
+          "source": "Mongo facts.dei.EntityCommonStockSharesOutstanding with accn = adsh: NULL (end NULL, 0 value(s))",
+          "bronze": "same value in the JSON line: NULL",
+          "silver": "companyfacts_facts.val = [] (decimal)",
+          "gold": "cover_shares NULL; shares_source NULL"
+        },
+        {
+          "field": "Form",
+          "source": "'10-K'",
+          "bronze": "'10-K'",
+          "silver": "'10-K'",
+          "gold": "'10-K'"
+        },
+        {
+          "field": "Period",
+          "source": "'20260430' (text)",
+          "bronze": "'20260430'",
+          "silver": "2026-04-30 (DATE)",
+          "gold": "2026-04-30"
+        },
+        {
+          "field": "Filed",
+          "source": "'20260612' (text)",
+          "bronze": "'20260612'",
+          "silver": "2026-06-12 (DATE)",
+          "gold": "2026-06-12"
+        },
+        {
+          "field": "Accepted (ET wall-clock)",
+          "source": "'2026-06-12 16:02:00.0' (text)",
+          "bronze": "'2026-06-12 16:02:00.0'",
+          "silver": "2026-06-12T16:02:00 (TIMESTAMP, digits unchanged)",
+          "gold": "2026-06-12T16:02:00 (TIMESTAMP_NTZ); after the 16:00 close: true; reaction_date 2026-06-13"
+        },
+        {
+          "field": "SIC",
+          "source": "FSDS '2080' (text)",
+          "bronze": "'2080'",
+          "silver": "sic = 2080 (int)",
+          "gold": "2080, '20 Food & Kindred Products', 'Manufacturing'"
+        }
+      ],
+      "recomputed": [
+        {
+          "gold_table": "filing_returns",
+          "field": "ticker",
+          "from_source": "BF-B",
+          "gold": "BF-B",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "ticker_match",
+          "from_source": "squashed",
+          "gold": "squashed",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "exchange",
+          "from_source": "NYSE",
+          "gold": "NYSE",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "sic_major_group",
+          "from_source": "20 Food & Kindred Products",
+          "gold": "20 Food & Kindred Products",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "instance_ticker",
+          "from_source": "BFB",
+          "gold": "BFB",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "accepted",
+          "from_source": "2026-06-12T16:02:00",
+          "gold": "2026-06-12T16:02:00",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "accepted_after_close",
+          "from_source": true,
+          "gold": true,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "reaction_date",
+          "from_source": "2026-06-13",
+          "gold": "2026-06-13",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "revenue_tag",
+          "from_source": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "gold": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "revenue_current",
+          "from_source": 3928000000.0,
+          "gold": 3928000000.0,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "revenue_prior_year",
+          "from_source": 3975000000.0,
+          "gold": 3975000000.0,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "revenue_yoy_growth",
+          "from_source": -0.011823899371069183,
+          "gold": -0.011823899371069183,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "net_income_current",
+          "from_source": 715000000.0,
+          "gold": 715000000.0,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "net_income_prior_year",
+          "from_source": 869000000.0,
+          "gold": 869000000.0,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "net_income_yoy_growth",
+          "from_source": -0.17721518987341772,
+          "gold": -0.17721518987341772,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "base_price_date",
+          "from_source": "2026-06-12",
+          "gold": "2026-06-12",
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "base_close",
+          "from_source": 26.5749,
+          "gold": 26.5749,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "ret_1d",
+          "from_source": -0.002588909083383162,
+          "gold": -0.002588909083383162,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "ret_5d",
+          "from_source": 0.00925685515279473,
+          "gold": 0.00925685515279473,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "ret_30d",
+          "from_source": 0.06997580423632832,
+          "gold": 0.06997580423632832,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "cover_shares",
+          "from_source": null,
+          "gold": null,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "cover_shares_scale_applied",
+          "from_source": null,
+          "gold": null,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "shares_source",
+          "from_source": null,
+          "gold": null,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "shares_split_factor",
+          "from_source": 1.0,
+          "gold": 1.0,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "shares_outstanding",
+          "from_source": null,
+          "gold": null,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "market_cap_at_filing",
+          "from_source": null,
+          "gold": null,
+          "match": true
+        },
+        {
+          "gold_table": "filing_returns",
+          "field": "size_bucket",
+          "from_source": "unknown",
+          "gold": "unknown",
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "ticker",
+          "from_source": "BF-B",
+          "gold": "BF-B",
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "ticker_match",
+          "from_source": "squashed",
+          "gold": "squashed",
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "exchange",
+          "from_source": "NYSE",
+          "gold": "NYSE",
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "sic_major_group",
+          "from_source": "20 Food & Kindred Products",
+          "gold": "20 Food & Kindred Products",
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "accepted",
+          "from_source": "2026-06-12T16:02:00",
+          "gold": "2026-06-12T16:02:00",
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "accepted_after_close",
+          "from_source": true,
+          "gold": true,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "reaction_date",
+          "from_source": "2026-06-13",
+          "gold": "2026-06-13",
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "price_date",
+          "from_source": "2026-06-15",
+          "gold": "2026-06-15",
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "price",
+          "from_source": 26.5061,
+          "gold": 26.5061,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "eps_diluted_as_filed",
+          "from_source": 1.53,
+          "gold": 1.53,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "eps_diluted",
+          "from_source": 1.53,
+          "gold": 1.53,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "revenue_annual",
+          "from_source": 3928000000.0,
+          "gold": 3928000000.0,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "net_income_annual",
+          "from_source": 715000000.0,
+          "gold": 715000000.0,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "shares_scale_applied",
+          "from_source": 1.0,
+          "gold": 1.0,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "diluted_shares_as_filed",
+          "from_source": null,
+          "gold": null,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "split_check_method",
+          "from_source": "none",
+          "gold": "none",
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "split_ref_adsh",
+          "from_source": null,
+          "gold": null,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "split_ref_tag",
+          "from_source": null,
+          "gold": null,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "split_share_ratio",
+          "from_source": null,
+          "gold": null,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "split_factor",
+          "from_source": 1.0,
+          "gold": 1.0,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "split_unconfirmed",
+          "from_source": false,
+          "gold": false,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "diluted_shares",
+          "from_source": null,
+          "gold": null,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "cover_shares",
+          "from_source": null,
+          "gold": null,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "cover_shares_scale_applied",
+          "from_source": null,
+          "gold": null,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "shares_outstanding_as_filed",
+          "from_source": null,
+          "gold": null,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "shares_source",
+          "from_source": null,
+          "gold": null,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "shares_outstanding",
+          "from_source": null,
+          "gold": null,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "market_cap",
+          "from_source": null,
+          "gold": null,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "size_bucket",
+          "from_source": "unknown",
+          "gold": "unknown",
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "pe_ratio",
+          "from_source": 17.324248366013073,
+          "gold": 17.324248366013073,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "pe_extreme",
+          "from_source": false,
+          "gold": false,
+          "match": true
+        },
+        {
+          "gold_table": "company_valuation",
+          "field": "ps_ratio",
+          "from_source": null,
+          "gold": null,
+          "match": true
+        }
+      ]
+    }
+  ]
+}
