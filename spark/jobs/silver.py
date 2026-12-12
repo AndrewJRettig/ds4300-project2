@@ -1,15 +1,7 @@
-"""Step 4: bronze (S3 on Floci) -> silver Iceberg tables.
+"""Step 4: bronze -> silver Iceberg tables. Types every column, normalizes join keys, explodes companyfacts,
+removes exact duplicates and flags key duplicates. Counts go to docs/step4_cleaning_counts.*
 
-For each bronze dataset, read the files listed in the newest load's _manifest.json, drop exact duplicates of the
-raw (untyped) rows, give every column an explicit type, normalize the join keys (CIK, ticker, names, zip codes),
-flatten/explode the EDGAR companyfacts JSON into a company table plus a fact-value table (taxonomy -> tag -> unit ->
-values[], filtered to [silver.companyfacts].min_filed and counted), derive a ticker candidate from fsds_sub.instance,
-drop rows that only became identical after
-typing (counted separately), flag natural-key duplicates, then write each table with createOrReplace (reruns
-replace, never append). All counts go to docs/step4_cleaning_counts.*
-
-Usage: spark-submit silver.py [fsds_sub fsds_num stooq_prices companyfacts]   (default: all; a partial run
-       updates only those tables' entries in the counts file)
+Usage: spark-submit silver.py [fsds_sub fsds_num stooq_prices companyfacts]   (default: all)
 """
 
 from __future__ import annotations
@@ -51,7 +43,7 @@ def typed(c, kind: str):
         return s.cast(kind)
     if kind == "decimal":
         return s.cast(T.DecimalType(28, 4))
-    if kind == "decimal38":  # companyfacts val: up to 20 integer digits (and 3 values beyond 64-bit), 6 decimals
+    if kind == "decimal38":  # companyfacts val: up to 20 integer digits
         return s.cast(T.DecimalType(38, 6))
     if kind == "date8":  # YYYYMMDD
         return F.to_date(s, "yyyyMMdd")
@@ -65,8 +57,7 @@ def typed(c, kind: str):
 
 
 def apply_types(df: DataFrame, spec: list[tuple[str, str, str]]) -> tuple[DataFrame, dict]:
-    """spec = [(output name, source column, kind)]. Returns typed df and, per non-string column,
-    how many non-blank source values failed to parse (became NULL)."""
+    """spec = [(name, source column, kind)]. Returns the typed df and parse failures per column."""
     checks = [(out, src, kind) for out, src, kind in spec if kind not in ("str", "upper")]
     failures = {}
     if checks:
@@ -79,7 +70,7 @@ def apply_types(df: DataFrame, spec: list[tuple[str, str, str]]) -> tuple[DataFr
 
 
 def cik10(c):
-    """CIK as a 10-digit zero-padded string (EDGAR's form). Non-numeric -> NULL."""
+    """CIK as a 10-digit zero-padded string; non-numeric -> NULL."""
     t = F.trim(c.cast("string"))
     return F.when(t.rlike(r"^\d{1,10}$"), F.lpad(t.cast("long").cast("string"), 10, "0"))
 
@@ -88,8 +79,7 @@ PREFERRED_UNDERSCORE = r"^([A-Z0-9]+)_([A-Z]?)$"
 
 
 def norm_ticker(c):
-    """Upper, trim, strip Stooq's '.US' suffix, class-share separators '.' and '/' -> '-', and Stooq's
-    preferred forms 'JPM_D' / 'DCOM_' -> EDGAR's 'JPM-PD' / 'DCOM-P'."""
+    """Uppercase, trim, drop '.US', '.' and '/' -> '-', and Stooq preferreds 'JPM_D' -> 'JPM-PD'."""
     t = F.regexp_replace(F.upper(F.trim(c)), r"\.US$", "")
     t = F.regexp_replace(t, r"[./]", "-")
     t = F.regexp_replace(t, PREFERRED_UNDERSCORE, "$1-P$2")
@@ -100,11 +90,8 @@ TICKER_CFG = CONFIG["silver"]["instance_ticker"]
 
 
 def instance_ticker(instance):
-    """Ticker candidate from the XBRL instance file name (fsds_sub.instance): (raw prefix = text before the first
-    separator, as in the source; normalized = trimmed, uppercased, a trailing 8-digit date removed). 'aapl-20250927_htm.xml'
-    -> ('aapl', 'AAPL'); 'bfb-20260430_htm.xml' -> 'BFB' (matched to Stooq's 'BF-B' in gold); 'main20260331_10q_htm.xml'
-    -> 'MAIN'. Many filers name the file after something else ('form10-q_htm.xml', 'ck0001448038-...'): those
-    simply find no Stooq ticker in gold."""
+    """(raw prefix, normalized ticker) from fsds_sub.instance, e.g. 'aapl-20250927_htm.xml' -> ('aapl', 'AAPL').
+    Not every file name is a ticker; those just don't match in gold."""
     seps = "".join(re.escape(c) for c in TICKER_CFG["separators"])
     raw = F.regexp_extract(F.trim(instance), f"^([^{seps}]*)", 1)
     raw = F.when(raw != "", raw)
@@ -121,17 +108,17 @@ def _normalize_name(s):
     return re.sub(r"\s+", " ", s).strip().upper() or None
 
 
-# Spark has no built-in unaccent; NFKD + dropping combining marks ('É' -> 'E', 'ñ' -> 'n').
+# No unaccent in Spark: NFKD, then drop combining marks.
 normalize_name = F.udf(_normalize_name, T.StringType())
 
 
 def collapse_upper(c):
-    """name_normalized without the diacritics step, to count names that diacritic stripping changed."""
+    """name_normalized minus the diacritics step (for counting)."""
     return F.upper(F.trim(F.regexp_replace(c, r"\s+", " ")))
 
 
 def us_zip_fix(zip_col, is_us):
-    """US ZIPs that lost a leading zero (4 digits, or 4+4 ZIP+4) get it back."""
+    """Restore a lost leading zero in US ZIPs."""
     needs = is_us & zip_col.rlike(r"^\d{4}(-\d{4})?$")
     return F.when(needs, F.concat(F.lit("0"), zip_col)).otherwise(zip_col), needs
 
@@ -153,24 +140,19 @@ RAW_HASH = "_raw_hash"
 
 
 def with_raw_hash(df: DataFrame, lineage: str | None) -> DataFrame:
-    """Add a 64-bit hash of the RAW (untyped) values of every column except the lineage column. Positional and
-    NULL-safe (NULL hashes as a sentinel, so (NULL, 'a') != ('a', NULL)). apply_types() carries it through typing,
-    so dedupe() can tell rows that were identical in the source from rows that only became identical after typing."""
+    """Add a hash of the raw values (NULL-safe) so dedupe() can tell source duplicates from rows that only match
+    after typing."""
     cols = [c for c in df.columns if c != lineage]
     return df.withColumn(RAW_HASH, F.xxhash64(*[F.coalesce(F.col(c).cast("string"), F.lit("\u0000")) for c in cols]))
 
 
 def dedupe(df: DataFrame, key: list[str], lineage: str | None = None):
-    """Two-stage exact dedupe in one shuffle, then natural-key flags.
-    Stage 1: rows identical in the source (same typed values and same raw-value hash) collapse to one, keeping the
-             smallest lineage value. Rows that differ in any source character are never merged here.
-    Stage 2: rows whose raw values differ but whose typed values are identical (e.g. beyond decimal(28,4) scale,
-             blank vs NULL) collapse; `_raw_variants` = distinct raw rows behind each output row.
-    Then flag rows that still share a natural key: dup_count = rows with that key."""
+    """Stage 1 drops rows identical in the source; stage 2 collapses rows that only match after typing
+    (_raw_variants counts them). Then flags rows sharing a natural key (dup_count)."""
     cols = [c for c in df.columns if c != RAW_HASH]
     data = [c for c in cols if c != lineage]
     lin = [F.min(lineage).alias(lineage)] if lineage else []
-    # One hash partitioning on the typed values serves both aggregations (no second full shuffle).
+    # One shuffle for both stages.
     stage1 = df.repartition(*data).groupBy(*data, RAW_HASH).agg(*lin, F.count(F.lit(1)).alias("_n"))
     stage2 = stage1.groupBy(*data).agg(*lin, F.count(F.lit(1)).alias("_raw_variants"))
     out = (stage2.select(*cols, "_raw_variants")
@@ -179,14 +161,11 @@ def dedupe(df: DataFrame, key: list[str], lineage: str | None = None):
     return out.persist(StorageLevel.MEMORY_AND_DISK)
 
 
-ORPHAN_MIN_AGE_MS = 60 * 60 * 1000  # only files older than 1 hour: never a file another write is still committing
+ORPHAN_MIN_AGE_MS = 60 * 60 * 1000  # skip files from writes still in progress
 
 
 def remove_orphan_files(spark: SparkSession, table: str) -> int:
-    """Delete files under the table location that no snapshot references and that are older than 1 hour (e.g.
-    left by an earlier run that died mid-write), so reruns don't accumulate storage. The SQL procedure refuses
-    intervals under 24 h; the action API allows it. This job is the only writer of the silver tables, and the
-    1-hour margin keeps files of any write still in flight."""
+    """Delete unreferenced files older than 1 hour. Uses the action API since the SQL procedure needs >= 24 h."""
     jvm = spark.sparkContext._jvm
     tbl = jvm.org.apache.iceberg.spark.Spark3Util.loadIcebergTable(spark._jsparkSession, table)
     result = (jvm.org.apache.iceberg.spark.actions.SparkActions.get(spark._jsparkSession)
@@ -196,9 +175,9 @@ def remove_orphan_files(spark: SparkSession, table: str) -> int:
 
 def write_table(name: str, df: DataFrame, rows_in: int, key: list[str], required: list[str],
                 lineage: str | None, extra: dict) -> DataFrame:
-    """df = typed rows carrying RAW_HASH (see with_raw_hash)."""
+    """df = typed rows with RAW_HASH."""
     t0 = time.monotonic()
-    rows_typed = df.count()  # independent of rows_in (bronze count / sum of array sizes): nothing lost in typing/explode
+    rows_typed = df.count()  # checked against rows_in
     out = dedupe(df, key, lineage)
     stats = out.agg(
         F.count(F.lit(1)).alias("rows_out"),
@@ -209,11 +188,11 @@ def write_table(name: str, df: DataFrame, rows_in: int, key: list[str], required
     key_dup_keys = out.filter("is_duplicate").select(*key).distinct().count()
     rows_out = stats["rows_out"]
     rows_raw_distinct = int(stats["raw_distinct"] or 0)
-    exact_removed = rows_typed - rows_raw_distinct  # stage 1: identical raw source rows
-    collapsed = rows_raw_distinct - rows_out        # stage 2: raw rows differ, typed rows identical
+    exact_removed = rows_typed - rows_raw_distinct  # stage 1
+    collapsed = rows_raw_distinct - rows_out        # stage 2
 
     table = f"{NAMESPACE}.{name}"
-    files = max(1, min(16, rows_out // 1_000_000))  # ~1M rows per data file; tiny tables get one file
+    files = max(1, min(16, rows_out // 1_000_000))  # ~1M rows per file
     (out.drop("_raw_variants").coalesce(files).writeTo(table).using("iceberg")
         .tableProperty("format-version", "2")
         .tableProperty("write.metadata.delete-after-commit.enabled", "true")
@@ -222,13 +201,13 @@ def write_table(name: str, df: DataFrame, rows_in: int, key: list[str], required
     written = out.sparkSession.table(table).count()
     if written != rows_out:
         raise RuntimeError(f"{table}: wrote {written:,} rows, expected {rows_out:,}")
-    # createOrReplace keeps the old snapshots; expire them so reruns don't pile up files in MinIO.
+    # createOrReplace keeps old snapshots; expire them.
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
     ident = f"{SILVER['namespace']}.{name}"
     out.sparkSession.sql(f"CALL {CATALOG}.system.expire_snapshots(table => '{ident}', "
                          f"older_than => TIMESTAMP '{now}', retain_last => 1)")
     orphans = remove_orphan_files(out.sparkSession, table)
-    after_cleanup = out.sparkSession.table(table).count()  # the cleanup must not have touched live data files
+    after_cleanup = out.sparkSession.table(table).count()
     if after_cleanup != rows_out:
         raise RuntimeError(f"{table}: {after_cleanup:,} rows after orphan-file cleanup, expected {rows_out:,}")
 
@@ -259,7 +238,7 @@ def write_table(name: str, df: DataFrame, rows_in: int, key: list[str], required
 def read_bronze_parquet(spark: SparkSession, dataset: str, columns: list[str]) -> tuple[DataFrame, int, dict]:
     prefix, manifest = latest_bronze(spark, dataset)
     schema = T.StructType([T.StructField(c, T.StringType()) for c in columns])
-    df = spark.read.schema(schema).parquet(*bronze_files(prefix, manifest))  # only the files the manifest lists
+    df = spark.read.schema(schema).parquet(*bronze_files(prefix, manifest))
     n = df.count()
     if n != manifest["total_rows"]:
         raise RuntimeError(f"{dataset}: read {n:,} rows, manifest says {manifest['total_rows']:,}")
@@ -328,12 +307,12 @@ def fsds_num(spark):
         coreg_empty_to_null=F.trim("coreg") == "",
         footnote_empty_to_null=F.trim("footnote") == "",
         value_null_in_source=F.col("value").isNull(),
-        # decimal(28,4) keeps 4 decimals: count values with a non-zero digit beyond the 4th (would be rounded).
+        # Values that decimal(28,4) will round.
         value_rounded_beyond_4_decimals=F.col("value").rlike(r"\.\d{4}\d*[1-9]"),
         value_scientific_notation=F.col("value").rlike("[eE]"),
     )
-    df, failures = apply_types(raw, spec)  # value failures = overflow of decimal(28,4)
-    # FSDS's documented unique key for num; segments/coreg NULL = company-level, consolidated value.
+    df, failures = apply_types(raw, spec)  # failures = decimal overflow
+    # FSDS's documented key for num.
     key = ["adsh", "tag", "version", "ddate", "qtrs", "uom", "segments", "coreg"]
     out = write_table("fsds_num", df, n, key, ["adsh", "tag", "version", "ddate", "qtrs", "uom"], "source_quarter",
                       {**bronze, "normalization": norm, "type_failures": failures})
@@ -383,15 +362,14 @@ def stooq_prices(spark):
 # ---------------------------------------------------------------- EDGAR companyfacts
 
 CF = CONFIG["silver"]["companyfacts"]
-CF_MIN_FILED = CF["min_filed"]          # fact values filed before this are counted, not exploded
-CF_TAXONOMIES = list(CF["taxonomies"])  # [] = every taxonomy
-# One element of facts.<taxonomy>.<tag>.units.<unit>[]. Every field is read as a string, numbers included (Spark keeps
-# the JSON number's text), so the raw-value hash sees exactly the source text; typing happens below.
+CF_MIN_FILED = CF["min_filed"]
+CF_TAXONOMIES = list(CF["taxonomies"])  # [] = all
+# One element of facts.<taxonomy>.<tag>.units.<unit>[], all fields read as strings (typed below).
 CF_VALUE = T.StructType([T.StructField(f, T.StringType()) for f in
                          ["start", "end", "val", "accn", "fy", "fp", "form", "filed", "frame"]])
 CF_FACT = T.StructType([T.StructField("label", T.StringType()), T.StructField("description", T.StringType()),
                         T.StructField("units", T.MapType(T.StringType(), T.ArrayType(CF_VALUE)))])
-# Taxonomies and tags are JSON object keys (12k distinct tags), so they are maps, never inferred struct fields.
+# Taxonomies and tags are keys (12k tags), so maps instead of structs.
 CF_SCHEMA = T.StructType([T.StructField("_id", T.StringType()), T.StructField("cik", T.StringType()),
                           T.StructField("entityName", T.StringType()),
                           T.StructField("facts", T.MapType(T.StringType(), T.MapType(T.StringType(), CF_FACT)))])
@@ -399,7 +377,7 @@ CF_COVER = CONFIG["financial_tags"]["cover_shares"]
 
 
 def cf_in_scope_value(v):
-    """The filter of silver.companyfacts_facts on one value struct (NULL filed -> not in scope)."""
+    """Whether one fact value is in scope (NULL filed -> no)."""
     return F.coalesce(v["filed"] >= F.lit(CF_MIN_FILED), F.lit(False))
 
 
@@ -408,20 +386,18 @@ def cf_taxonomy_ok(tax):
 
 
 def read_companyfacts(spark) -> tuple[DataFrame, dict, dict]:
-    """Bronze JSON lines -> one parsed row per document. Read as text + from_json with the explicit map schema:
-    schema inference over ~12 GB of JSON with thousands of distinct tag keys is not an option."""
+    """One parsed row per document. Explicit schema: inferring it over ~12 GB of JSON is too slow."""
     prefix, manifest = latest_bronze(spark, "edgar_companyfacts")
     lines = spark.read.text(bronze_files(prefix, manifest))
     docs = lines.select(F.from_json("value", CF_SCHEMA, {"mode": "PERMISSIVE"}).alias("d")).select("d.*")
-    # The JSON `cik` is a number in most documents, a zero-padded string in some and missing in a few: the 10-digit
-    # _id (from the seed file name) fills the gaps. cik_json keeps what the document said.
+    # JSON cik is sometimes a string or missing, so fall back to _id (from the file name).
     docs = docs.withColumnRenamed("cik", "cik_json").withColumn("cik", F.coalesce("cik_json", "_id"))
     return docs, manifest, {"bronze_prefix": prefix, "bronze_load_date": manifest["load_date"],
                             "manifest_rows": manifest["total_rows"]}
 
 
 def cf_doc_counts(facts):
-    """Per document, without exploding: taxonomies, tags, fact values, and fact values in silver's scope."""
+    """Per-document counts of taxonomies, tags, values and in-scope values."""
     zero = F.lit(0).cast("long")
 
     def values(tags, keep=None):
@@ -442,7 +418,7 @@ def cf_doc_counts(facts):
 def companyfacts(spark):
     docs, manifest, bronze = read_companyfacts(spark)
 
-    # ---- pass 1 (one parse of the bronze JSON): one row per document with its counts -> companyfacts_companies
+    # pass 1: one row per document -> companyfacts_companies
     counts = cf_doc_counts(F.col("facts"))
     flat = docs.select("_id", "cik", "cik_json", "entityName", *[c.alias(k) for k, c in counts.items()]).persist()
     n, corrupt, exploded_total, kept_total = flat.agg(
@@ -474,7 +450,7 @@ def companyfacts(spark):
                 {**bronze, "normalization": norm, "type_failures": failures}).unpersist()
     flat.unpersist()
 
-    # ---- pass 2: explode facts -> taxonomy -> tag -> unit -> values[]; keep values in scope (counted above)
+    # pass 2: explode to one row per in-scope value
     tax = docs.select("cik", F.explode("facts").alias("taxonomy", "tags")).filter(cf_taxonomy_ok(F.col("taxonomy")))
     tags = tax.select("cik", "taxonomy", F.explode("tags").alias("tag", "f"))
     units = tags.select("cik", "taxonomy", "tag", F.col("f.label").alias("label"),
@@ -482,7 +458,7 @@ def companyfacts(spark):
     vals = (units.select("cik", "taxonomy", "tag", "label", "unit", F.explode("vals").alias("v"))
             .filter(cf_in_scope_value(F.col("v")))
             .select("cik", "taxonomy", "tag", "label", "unit", *[F.col(f"v.{f}").alias(f) for f in CF_VALUE.names]))
-    # Materialized once (second and last parse of the bronze JSON); every later pass reads this copy.
+    # Cached so the JSON is only parsed twice.
     fv_raw = with_raw_hash(vals, None).persist(StorageLevel.DISK_ONLY)
     exploded_kept = fv_raw.count()
     if exploded_kept != kept_total:
@@ -516,7 +492,7 @@ def companyfacts(spark):
 
 
 def join_checks(spark):
-    """Join-key coverage across silver tables (the joins themselves are Step 5)."""
+    """Join-key coverage across silver tables."""
     t = lambda name: spark.table(f"{NAMESPACE}.{name}")
     scope = t("fsds_sub").filter(F.col("form").isin(CONFIG["scope"]["forms"])).select("adsh", "cik", "instance_ticker")
     sub_ciks = t("fsds_sub").select("cik").distinct()
@@ -540,7 +516,7 @@ def join_checks(spark):
 
 
 def drop_legacy_tables(spark):
-    """Drop tables of the earlier design so the Glue catalog lists only current tables (data files purged)."""
+    """Drop the earlier design's tables (with PURGE)."""
     existing = {r.tableName for r in spark.sql(f"SHOW TABLES IN {NAMESPACE}").collect()}
     dropped = []
     for name in SILVER.get("dropped_tables", []):
@@ -630,7 +606,7 @@ def main():
     if set(selected) != set(steps) and counts_json.exists():
         legacy = set(SILVER.get("dropped_tables", []))
         RESULTS["tables"] = {k: v for k, v in json.loads(counts_json.read_text())["tables"].items()
-                             if k not in legacy}  # keep the other current tables' counts
+                             if k not in legacy}  # keep other tables' counts
     for name in selected:
         steps[name](spark)
     join_checks(spark)

@@ -1,19 +1,7 @@
-"""Extract every source dataset unchanged and load it into the bronze layer (S3 on Floci, the local AWS emulator).
+"""Step 3: copy each source dataset unchanged to s3://<bucket>/raw/<dataset>/<date>/ (Postgres as
+all-string Parquet, Mongo as gzipped JSON Lines) with a _manifest.json listing the files to read.
 
-  fsds.sub, fsds.num, prices.daily (Postgres) -> Parquet, every column kept as a string, NULLs kept
-  edgar.companyfacts (MongoDB)                 -> gzipped JSON Lines, one unchanged document per line
-
-Objects land at s3://<bucket>/raw/<dataset>/<YYYY-MM-DD>/part-<run id>-NNNNN.<ext>, next to a
-_manifest.json (source, extract times, files, row counts, reconciliation with Step 2). The manifest is the
-only definition of the load: readers read exactly the files it lists, never every object in the prefix.
-
-Idempotent and failure-safe: each dataset is first extracted to a local staging dir and its row count checked
-against the source. The new part files are uploaded under run-unique names (nothing existing is touched), then
-_manifest.json is replaced (listing only the new files), and only then are the prefix's other objects (the
-previous run's files, leftovers of a failed run) deleted. A failure before the manifest write leaves the previous
-good load readable; a same-day rerun replaces the day's data, never appends.
-
-Usage: python extract_load.py [dataset ...]   (default: every dataset in config [bronze.datasets])
+Usage: python extract_load.py [dataset ...]   (default: all datasets in [bronze.datasets])
 """
 
 import gzip
@@ -40,14 +28,14 @@ from pymongo import MongoClient
 APP = Path(__file__).resolve().parent
 CONFIG = tomllib.loads((APP / "config" / "pipeline.toml").read_text())
 BRONZE = CONFIG["bronze"]
-BRONZE["bucket"] = os.environ.get("S3_BUCKET") or BRONZE["bucket"]  # S3 bucket names are global; set yours in .env
+BRONZE["bucket"] = os.environ.get("S3_BUCKET") or BRONZE["bucket"]  # S3 bucket names are global
 DOCS = APP / "docs"
 MANIFEST_DIR = DOCS / "step3_manifests"
 BASELINE = DOCS / "step2_baseline_counts.json"
 
 PG_DSN = os.environ["PG_DSN"]
 MONGO_URI = os.environ["MONGO_URI"]
-FETCH_BATCH = 100_000  # rows per server-side cursor fetch (= one Parquet row group)
+FETCH_BATCH = 100_000  # rows per fetch / Parquet row group
 
 
 def now() -> str:
@@ -55,9 +43,7 @@ def now() -> str:
 
 
 def s3_client():
-    # Standard AWS env vars: AWS_ENDPOINT_URL (Floci), AWS_ACCESS_KEY_ID,
-    # AWS_SECRET_ACCESS_KEY, AWS_DEFAULT_REGION. Path-style addressing because
-    # bucket-subdomain hostnames (ds4300-lake.floci) don't resolve locally.
+    # Path-style S3: bucket subdomains (ds4300-lake.floci) don't resolve locally.
     return boto3.client("s3", region_name=os.environ.get("AWS_DEFAULT_REGION", "us-east-1"),
                         config=Config(s3={"addressing_style": "path"}))
 
@@ -67,7 +53,7 @@ def ensure_bucket(s3, bucket):
         s3.head_bucket(Bucket=bucket)
     except s3.exceptions.ClientError as e:
         if e.response["Error"]["Code"] not in ("404", "NoSuchBucket"):
-            raise  # 403 = bucket name is owned by another account
+            raise  # 403: name owned by another account
         region = s3.meta.region_name
         kwargs = {} if region == "us-east-1" else {"CreateBucketConfiguration": {"LocationConstraint": region}}
         s3.create_bucket(Bucket=bucket, **kwargs)
@@ -82,17 +68,17 @@ def list_keys(s3, bucket, prefix) -> dict:
 
 
 def extract_postgres(conn, obj, out_dir, run_id) -> tuple[int, list[dict]]:
-    """Stream SELECT * into Parquet parts. Returns (source row count, files)."""
+    """Stream a table into Parquet parts. Returns (source row count, files)."""
     table = sql.Identifier(*obj.split("."))
     rows_per_part = BRONZE["rows_per_part"]
     files, writer = [], None
-    # The connection is REPEATABLE READ, so the count and the extract see the same snapshot.
+    # REPEATABLE READ: count and extract see the same snapshot.
     with conn.cursor() as cur:
         cur.execute(sql.SQL("SELECT count(*) FROM {}").format(table))
         source_rows = cur.fetchone()[0]
     with conn.cursor(name="extract") as cur:
         cur.execute(sql.SQL("SELECT * FROM {}").format(table))
-        # Source columns are all TEXT, so every Parquet column is a string: no typing at this layer.
+        # All columns are TEXT, so all strings here.
         schema = pa.schema([(d.name, pa.string()) for d in cur.description])
         while rows := cur.fetchmany(FETCH_BATCH):
             if writer is None or files[-1]["rows"] >= rows_per_part:
@@ -110,9 +96,8 @@ def extract_postgres(conn, obj, out_dir, run_id) -> tuple[int, list[dict]]:
 
 
 def bson_default(o):
-    """JSON for the few BSON types json.dumps can't write. A Decimal128 integer is one of the companyfacts values
-    beyond 64 bits that bootstrap stored exactly (see load_sources.py): written back as the same JSON number, so the
-    line equals the source JSON. Anything else: MongoDB relaxed Extended JSON."""
+    """JSON for BSON types json.dumps can't handle. Decimal128 ints (oversized values from bootstrap) go back to
+    plain numbers; anything else uses relaxed Extended JSON."""
     if isinstance(o, Decimal128):
         d = o.to_decimal()
         if d == d.to_integral_value():
@@ -121,8 +106,7 @@ def bson_default(o):
 
 
 def extract_mongo(mongo, obj, out_dir, run_id) -> tuple[int, list[dict]]:
-    """Dump every document as one JSON line (plain JSON; relaxed Extended JSON for any non-JSON BSON type), split into
-    gzip parts of [bronze].docs_per_part documents. The cursor fetches small batches: documents are up to ~9 MB."""
+    """Write one JSON line per document into gzip parts. Small cursor batches since docs are up to ~9 MB."""
     db, coll = obj.split(".", 1)
     collection = mongo[db][coll]
     source_docs = collection.count_documents({})
@@ -151,11 +135,8 @@ def baseline_count(source, obj):
 
 
 def publish(s3, bucket, prefix, staging, files, manifest) -> int:
-    """Publish the staged files to s3://bucket/prefix without ever leaving the prefix without a good load:
-    1. upload the new parts (run-unique names, so no existing object is overwritten) and check their sizes;
-    2. replace _manifest.json, listing only the new files: this switches readers to the new load atomically;
-    3. delete every other object in the prefix (the previous load's files, leftovers of failed runs).
-    Returns the number of objects deleted in step 3."""
+    """Upload new parts, then replace _manifest.json, then delete old objects, so the prefix always has a
+    good load. Returns the number of objects deleted."""
     manifest_key = prefix + "_manifest.json"
     for f in files:
         s3.upload_file(str(staging / f["file"]), bucket, prefix + f["file"])
@@ -169,7 +150,7 @@ def publish(s3, bucket, prefix, staging, files, manifest) -> int:
     stale = [k for k in list_keys(s3, bucket, prefix) if k not in expected and k != manifest_key]
     for i in range(0, len(stale), 1000):
         s3.delete_objects(Bucket=bucket, Delete={"Objects": [{"Key": k} for k in stale[i:i + 1000]]})
-    # Read back the prefix: exactly our files (same sizes) plus the manifest, nothing left over.
+    # Prefix should now hold only our files plus the manifest.
     actual = list_keys(s3, bucket, prefix)
     actual.pop(manifest_key)
     if actual != expected:
@@ -221,7 +202,7 @@ def run_dataset(name, spec, load_date, s3, conn, mongo) -> dict:
             },
         }
         if extracted != source_count:
-            # Leave the existing (good) objects for this day untouched.
+            # Nothing uploaded yet, so the previous load stays.
             raise RuntimeError(f"{name}: extracted {extracted:,} rows but source has {source_count:,}")
         removed = publish(s3, bucket, prefix, staging, files, manifest)
     manifest["seconds"] = round(time.monotonic() - t0, 1)
@@ -232,7 +213,7 @@ def run_dataset(name, spec, load_date, s3, conn, mongo) -> dict:
 
 
 def write_summary():
-    # Only the configured datasets: a manifest copy of a dataset removed from the config is stale.
+    # Skip stale manifests of datasets no longer in the config.
     manifests = [json.loads(p.read_text()) for p in sorted(MANIFEST_DIR.glob("*.json")) if p.stem in BRONZE["datasets"]]
     lines = [
         "# Step 3 Extract Counts",

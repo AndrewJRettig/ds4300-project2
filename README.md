@@ -11,7 +11,7 @@ This pipeline joins three public datasets to answer two questions:
 | SEC EDGAR companyfacts API (6,027 companies) | data.sec.gov | MongoDB |
 | Stooq U.S. daily stock prices (third dataset) | stooq.com | PostgreSQL |
 
-companyfacts joins the Financial Statement Data Sets on CIK (and on accession number for each filing's cover-page shares outstanding). Stooq joins them on a ticker derived from `sub.instance`, the XBRL instance file name (`aapl-20250927_htm.xml` gives `AAPL`). The plan and design decisions are in [project.md](project.md).
+companyfacts joins the Financial Statement Data Sets on CIK (and on accession number for each filing's cover-page shares outstanding). Stooq joins them on a ticker derived from `sub.instance`, the XBRL instance file name (`aapl-20250927_htm.xml` gives `AAPL`). The plan and design decisions are in [docs/step1_plan.md](docs/step1_plan.md).
 
 ## For graders: quick start
 
@@ -108,5 +108,5 @@ extract_load/          sources -> S3 raw/ + manifests                           
 spark/jobs/            silver.py (Step 4), gold.py (Step 5), validate.py + trace_records.py (Step 6)
 athena/                serve.py + queries/*.sql, the saved Athena queries         (Step 7)
 planning/              Step 1 source profiling (written for the first design; not used by the pipeline)
-docs/                  per-step documentation and generated counts/results
+docs/                  step1_plan.md (plan and design decisions), per-step documentation and generated counts/results
 ```

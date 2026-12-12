@@ -1,14 +1,6 @@
-"""Load data/seed/ into the source systems and record baseline counts.
+"""Step 2: load data/seed/ into Postgres (FSDS, Stooq) and MongoDB (companyfacts) and record baseline counts.
 
-  FSDS sub/num  -> Postgres fsds.sub, fsds.num   (COPY, streamed from the zips)
-  Stooq prices  -> Postgres prices.daily         (stock files only, date >= price_start_date)
-  companyfacts  -> MongoDB edgar.companyfacts    (one document per company, _id = 10-digit CIK from the file name,
-                                                  streamed member by member from companyfacts.zip)
-
-Idempotent: Postgres loads are logged in meta.load_log and skipped on rerun; Mongo documents are upserted by _id
-(and the load is skipped when the collection already holds one document per zip member). Each Postgres file loads
-in one transaction, so a crash never leaves a half-loaded file behind. The collection of the earlier design
-(edgar.submissions) is dropped.
+Idempotent: loaded files are logged in meta.load_log and skipped; Mongo documents are upserted by _id.
 """
 
 import json
@@ -34,7 +26,7 @@ DOCS = APP / "docs"
 PG_DSN = os.environ["PG_DSN"]
 MONGO_URI = os.environ["MONGO_URI"]
 
-# Tab-delimited; values containing tabs (e.g. some `segments`) are wrapped in double quotes.
+# Values containing tabs are double-quoted.
 FSDS_COPY = """COPY fsds.{table} ({cols}) FROM STDIN WITH (FORMAT csv, DELIMITER E'\\t', QUOTE '"', HEADER MATCH)"""
 STOOQ_COPY = "COPY prices.daily (ticker, per, date, time, open, high, low, close, vol, openint, source_file) FROM STDIN WITH (FORMAT csv)"
 FSDS_COLS = {
@@ -51,8 +43,7 @@ def already_loaded(cur, dataset: str, source_file: str) -> bool:
 
 
 def log_load(cur, dataset, source_file, file_bytes, file_rows, loaded_rows, rejected_rows=0, filtered_rows=0):
-    """file_rows = every data line in the seed file; it must equal loaded + rejected (malformed) + filtered
-    (out of scope). Raises, rolling back the file's transaction, if any line is unaccounted for."""
+    """Log a load; raises (rolling back) unless file_rows = loaded + rejected + filtered."""
     if file_rows != loaded_rows + rejected_rows + filtered_rows:
         raise RuntimeError(f"{dataset}/{source_file}: file has {file_rows:,} rows but {loaded_rows:,} loaded + "
                            f"{rejected_rows:,} rejected + {filtered_rows:,} filtered")
@@ -71,7 +62,7 @@ def load_fsds(conn):
                     if already_loaded(cur, dataset, source_file):
                         print(f"  skip {dataset} {quarter} (already loaded)")
                         continue
-                    # Stamp every copied row with its quarter via a column default.
+                    # Set source_quarter through a column default.
                     cur.execute(sql.SQL("ALTER TABLE fsds.{} ALTER COLUMN source_quarter SET DEFAULT {}")
                                 .format(sql.Identifier(table), sql.Literal(quarter)))
                     newlines, last = 0, b"\n"
@@ -84,7 +75,7 @@ def load_fsds(conn):
                     loaded = cur.rowcount
                     cur.execute(sql.SQL("ALTER TABLE fsds.{} ALTER COLUMN source_quarter DROP DEFAULT")
                                 .format(sql.Identifier(table)))
-                    lines = newlines + (last != b"\n")  # count a final line with no trailing newline
+                    lines = newlines + (last != b"\n")  # last line may lack a newline
                     log_load(cur, dataset, source_file, zf.getinfo(f"{table}.txt").file_size, lines - 1, loaded)
                     print(f"  loaded {dataset} {quarter}: {loaded:,} rows")
 
@@ -105,8 +96,8 @@ def load_stooq(conn):
                     continue
                 files += 1
                 suffix = b"," + name.encode() + b"\n"
-                lines = zf.read(name).splitlines()[1:]  # every line after the <TICKER>,<PER>,... header
-                good = [ln for ln in lines if ln.count(b",") == 9]  # 10 fields; anything else is malformed
+                lines = zf.read(name).splitlines()[1:]  # skip header
+                good = [ln for ln in lines if ln.count(b",") == 9]  # 10 fields
                 rows = [ln + suffix for ln in good if ln.split(b",", 3)[2] >= start]
                 data_lines += len(lines)
                 rejected += len(lines) - len(good)
@@ -127,7 +118,7 @@ def load_stooq(conn):
 
 
 def write_batch(coll, batch, attempts=3):
-    # Upserts are idempotent, so a batch can safely be retried after a dropped connection.
+    # Upserts are idempotent, so retrying is safe.
     for attempt in range(1, attempts + 1):
         try:
             return coll.bulk_write(batch, ordered=False)
@@ -138,7 +129,7 @@ def write_batch(coll, batch, attempts=3):
 
 
 INT64 = (-2**63, 2**63 - 1)
-OVERSIZED_INTS = []  # (cik, value): JSON integers outside BSON's 64-bit range, stored as Decimal128
+OVERSIZED_INTS = []  # (cik, value) of ints too big for int64, stored as Decimal128
 
 
 def companyfacts_members(zf: zipfile.ZipFile) -> list[zipfile.ZipInfo]:
@@ -146,12 +137,11 @@ def companyfacts_members(zf: zipfile.ZipFile) -> list[zipfile.ZipInfo]:
 
 
 def load_companyfacts() -> MongoClient:
-    """Stream companyfacts.zip into edgar.companyfacts: one member at a time (docs are up to ~9 MB of JSON), in
-    batches of at most BATCH_DOCS documents / BATCH_BYTES of JSON, so memory stays flat."""
+    """Stream companyfacts.zip into edgar.companyfacts in small batches (docs are up to ~9 MB)."""
     BATCH_DOCS, BATCH_BYTES = 10, 16 << 20
     client = MongoClient(MONGO_URI)
     if "submissions" in client.edgar.list_collection_names():
-        client.edgar.drop_collection("submissions")  # the earlier design's dataset; nothing reads it any more
+        client.edgar.drop_collection("submissions")  # from the earlier design
         print("  dropped edgar.submissions (replaced by edgar.companyfacts)")
     coll = client.edgar.companyfacts
     zpath = SEED / "edgar" / CONFIG["sources"]["companyfacts"]["archive"]
@@ -169,7 +159,7 @@ def load_companyfacts() -> MongoClient:
                 if INT64[0] <= v <= INT64[1]:
                     return v
                 OVERSIZED_INTS.append((cik, text))
-                return Decimal128(text)  # exact; extract_load writes it back as the same JSON number
+                return Decimal128(text)  # exact; written back as the same number
 
             doc = json.loads(zf.read(info), parse_int=parse_int)
             doc["_id"] = cik  # "CIK0000320193.json" -> "0000320193"

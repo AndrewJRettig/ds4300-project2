@@ -1,12 +1,6 @@
-"""Bundle data/seed/ into the archives that get uploaded to the seed mirror.
+"""Package data/seed/ into data/seed_dist/ and write sizes/checksums to config/seed_mirror.toml.
 
-Run once on the host after seed/fetch_sources.py:
-
-    python3 seed/package_seed.py
-
-Writes data/seed_dist/{fsds.tar, d_us_txt.zip, companyfacts.zip} and
-records each file's size and SHA-256 in config/seed_mirror.toml, which
-seed/restore_seed.py uses to download and verify them.
+Usage: python3 seed/package_seed.py [--rebuild]
 """
 
 import hashlib
@@ -31,18 +25,14 @@ def sha256(path: Path) -> str:
 
 
 def build() -> list[tuple[str, str]]:
-    """Returns (archive name, directory inside data/seed it extracts into).
-
-    An archive that already exists in data/seed_dist/ is kept as is (pass --rebuild to
-    redo it), so files already uploaded to the mirror keep their checksums.
-    """
+    """Returns (archive name, extract dir). Existing archives are kept unless --rebuild, so checksums don't change."""
     DIST.mkdir(parents=True, exist_ok=True)
     rebuild = "--rebuild" in sys.argv
 
     def needed(name: str) -> bool:
         return rebuild or not (DIST / name).exists()
 
-    if needed("fsds.tar"):  # the FSDS zips are already compressed, so a plain tar is enough
+    if needed("fsds.tar"):  # zips are already compressed
         with tarfile.open(DIST / "fsds.tar", "w") as tar:
             tar.add(SEED / "fsds", arcname="fsds")
     for name, src in (("d_us_txt.zip", SEED / "stooq" / "d_us_txt.zip"),
@@ -69,7 +59,7 @@ def main():
         lines += ["[[files]]", f'name = "{name}"', *links, f'extract_to = "{dest}"',
                   f"bytes = {path.stat().st_size}", f'sha256 = "{sha256(path)}"', ""]
         print(f"{name}: {path.stat().st_size / 1e6:,.1f} MB")
-    if MIRROR_CONFIG.exists():  # keep a base_url that was already filled in
+    if MIRROR_CONFIG.exists():  # keep an existing base_url
         for line in MIRROR_CONFIG.read_text().splitlines():
             if line.startswith("base_url") and '""' not in line:
                 lines[3] = line

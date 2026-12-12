@@ -1,14 +1,5 @@
-"""Step 7: serve the curated tables through Athena (Floci).
-
-1. Confirms the gold Iceberg tables are registered in the Glue Data Catalog
-   (Spark's Iceberg GlueCatalog registers them in Step 5) and documents them.
-2. Saves every athena/queries/*.sql as an Athena named (saved) query,
-   replacing an existing one with the same name, so reruns don't duplicate, and deletes
-   saved queries on the gold database whose .sql file no longer exists.
-3. Runs each saved query and writes the results to docs/step7_query_results.md,
-   docs/step7_results/<query>.csv, and S3 (Athena's own output location).
-
-Exits non-zero if a table is missing or a query fails.
+"""Step 7: check the gold tables are in Glue, save athena/queries/*.sql as Athena named queries, run them,
+and write the results to docs/step7_query_results.md and docs/step7_results/. Fails if any query fails.
 """
 
 import csv
@@ -50,7 +41,7 @@ def document_catalog() -> list[str]:
 
 
 def save_query(name: str, description: str, sql: str) -> str:
-    """Create the named query, deleting any older one with the same name first."""
+    """Create the named query, replacing any with the same name."""
     ids = [i for page in athena.get_paginator("list_named_queries").paginate() for i in page["NamedQueryIds"]]
     for i in range(0, len(ids), 50):
         for q in athena.batch_get_named_query(NamedQueryIds=ids[i:i + 50])["NamedQueries"]:
@@ -61,7 +52,7 @@ def save_query(name: str, description: str, sql: str) -> str:
 
 
 def delete_stale_queries(current: set[str]) -> list[str]:
-    """Delete named queries on the serve database whose .sql file was removed (e.g. after a query was renamed)."""
+    """Delete saved queries whose .sql file no longer exists."""
     ids = [i for page in athena.get_paginator("list_named_queries").paginate() for i in page["NamedQueryIds"]]
     removed = []
     for i in range(0, len(ids), 50):

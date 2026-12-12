@@ -62,20 +62,20 @@ The architecture is a medallion ELT pipeline in Docker Compose:
 | Layer | Where | What |
 |---|---|---|
 | Seed | `data/seed/` (git-ignored) | One-time snapshots of the raw downloads, so `docker compose up` never contacts the SEC or Stooq |
-| Source systems | PostgreSQL (A and C), MongoDB (B) | See [Step 2](docs/step2_source_systems.md) |
+| Source systems | PostgreSQL (A and C), MongoDB (B) | See [Step 2](step2_source_systems.md) |
 | Bronze | S3 on Floci, `s3://ds4300-lake/raw/<dataset>/<YYYY-MM-DD>/` | Unchanged extracts (Postgres to Parquet, Mongo to gzipped JSON Lines) plus a `_manifest.json` |
 | Silver | Iceberg tables in the Glue Data Catalog on Floci | Typed, flattened/exploded, normalized and deduplicated with PySpark |
 | Gold | Iceberg tables | `filing_returns` (one row per 10-K/10-Q filing) for Q1, `company_valuation` (one row per company at its latest 10-K) for Q2 |
 | Serve | Glue + Athena on Floci | At least 3 views or saved queries answering Q1 and Q2 |
 | Validate | PySpark/Python | Row counts raw to gold, key checks, 3 traced records |
 
-The tools are Python 3 (`psycopg`, `pymongo`, `pyarrow`, `boto3`), PySpark with the Iceberg runtime and AWS bundle, and Floci (`floci/floci:2.6.0`, the AWS emulator from class) for S3, Glue and Athena. The stages run in order through `depends_on` conditions, so one `docker compose up` runs everything. Non-secret settings are in [`config/pipeline.toml`](config/pipeline.toml); secrets go in `.env` (template [`.env.example`](.env.example)).
+The tools are Python 3 (`psycopg`, `pymongo`, `pyarrow`, `boto3`), PySpark with the Iceberg runtime and AWS bundle, and Floci (`floci/floci:2.6.0`, the AWS emulator from class) for S3, Glue and Athena. The stages run in order through `depends_on` conditions, so one `docker compose up` runs everything. Non-secret settings are in [`config/pipeline.toml`](../config/pipeline.toml); secrets go in `.env` (template [`.env.example`](../.env.example)).
 
 Risks we identified up front: Stooq prices are split-adjusted while 10-K EPS and share counts are as filed, so a later split distorts P/E and market cap (handled in Step 5); `num` has many values per tag (segments, co-registrants, periods) and must be filtered to company-level rows; ~16M `num` rows make bootstrap slow, so we load with `COPY`; and we needed to confirm Floci's Athena can query Iceberg tables in its Glue catalog (it can, with saved queries; see Step 7).
 
 ### Feasibility check and redesign
 
-The first feasibility check (2026-12-11, `planning/profile_sources.py`, output in [docs/step1_profile.md](docs/step1_profile.md)) was written for a first design in which dataset B was the EDGAR submissions API and Stooq joined FSDS through its `tickers[]`. Its numbers are kept as history: FSDS `2026q3.zip` had 6,516 `sub` and 3,905,397 `num` rows; the needed tags (`NetIncomeLoss`, `EarningsPerShareDiluted`, the two revenue tags, the share-count tags) were all present; and of 5,483 CIKs filing a 10-K/10-Q in 2026q3, 5,007 (91%) had an SEC ticker and 4,332 of those (87%) matched a Stooq stock file.
+The first feasibility check (2026-12-11, `planning/profile_sources.py`, output in [docs/step1_profile.md](step1_profile.md)) was written for a first design in which dataset B was the EDGAR submissions API and Stooq joined FSDS through its `tickers[]`. Its numbers are kept as history: FSDS `2026q3.zip` had 6,516 `sub` and 3,905,397 `num` rows; the needed tags (`NetIncomeLoss`, `EarningsPerShareDiluted`, the two revenue tags, the share-count tags) were all present; and of 5,483 CIKs filing a 10-K/10-Q in 2026q3, 5,007 (91%) had an SEC ticker and 4,332 of those (87%) matched a Stooq stock file.
 
 Pair #2 is FSDS plus the companyfacts API, and the third dataset has to join one of the original two directly, so on 2026-12-11 we replaced the submissions API with companyfacts and changed Stooq to join FSDS on the ticker from `sub.instance`. Measured for the new design:
 
@@ -91,9 +91,9 @@ Pair #2 is FSDS plus the companyfacts API, and the third dataset has to join one
 
 | Step | Write-up | Generated results |
 |---|---|---|
-| 2. Source systems | [step2_source_systems.md](docs/step2_source_systems.md) | [step2_baseline_counts.md](docs/step2_baseline_counts.md) |
-| 3. Extract and load (bronze) | [step3_bronze_layer.md](docs/step3_bronze_layer.md) | [step3_manifests/summary.md](docs/step3_manifests/summary.md) |
-| 4. Cleaning (silver) | [step4_cleaning.md](docs/step4_cleaning.md) | [step4_cleaning_counts.md](docs/step4_cleaning_counts.md) |
-| 5. Integration (gold) | [step5_integration.md](docs/step5_integration.md) | [step5_join_counts.md](docs/step5_join_counts.md) |
-| 6. Validation | [step6_validation_overview.md](docs/step6_validation_overview.md), [step6_trace_walkthrough.md](docs/step6_trace_walkthrough.md) | [step6_validation.md](docs/step6_validation.md), [step6_traces.md](docs/step6_traces.md) |
-| 7. Athena | [step7_athena.md](docs/step7_athena.md) | [step7_query_results.md](docs/step7_query_results.md) |
+| 2. Source systems | [step2_source_systems.md](step2_source_systems.md) | [step2_baseline_counts.md](step2_baseline_counts.md) |
+| 3. Extract and load (bronze) | [step3_bronze_layer.md](step3_bronze_layer.md) | [step3_manifests/summary.md](step3_manifests/summary.md) |
+| 4. Cleaning (silver) | [step4_cleaning.md](step4_cleaning.md) | [step4_cleaning_counts.md](step4_cleaning_counts.md) |
+| 5. Integration (gold) | [step5_integration.md](step5_integration.md) | [step5_join_counts.md](step5_join_counts.md) |
+| 6. Validation | [step6_validation_overview.md](step6_validation_overview.md), [step6_trace_walkthrough.md](step6_trace_walkthrough.md) | [step6_validation.md](step6_validation.md), [step6_traces.md](step6_traces.md) |
+| 7. Athena | [step7_athena.md](step7_athena.md) | [step7_query_results.md](step7_query_results.md) |

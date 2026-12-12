@@ -1,17 +1,6 @@
-"""One-time download of all source data into data/seed/ (git-ignored).
+"""One-time download of the source data into data/seed/. Cached files are not re-downloaded.
 
-Run on the host before the first `docker compose up`. Every file is cached, so
-rerunning only fetches what is missing and never re-requests the SEC.
-
-    python seed/fetch_sources.py --stooq-zip ~/Downloads/d_us_txt.zip
-
-Produces:
-    data/seed/fsds/<quarter>.zip                 SEC Financial Statement Data Sets
-    data/seed/edgar/companyfacts.zip             EDGAR companyfacts API, one CIK##########.json per company that
-                                                 filed a 10-K/10-Q in the FSDS quarters (subset of the SEC's bulk
-                                                 companyfacts.zip: one request instead of ~6,000)
-    data/seed/edgar/companyfacts_missing_ciks.txt  in-scope CIKs the bulk file has no document for (no XBRL facts)
-    data/seed/stooq/d_us_txt.zip                 Stooq U.S. daily prices (downloaded by hand)
+Usage: python seed/fetch_sources.py --stooq-zip ~/Downloads/d_us_txt.zip
 """
 
 import argparse
@@ -72,7 +61,7 @@ def fetch_fsds(ua: str) -> list[Path]:
 
 
 def in_scope_ciks(fsds_zips: list[Path]) -> list[int]:
-    """CIKs that filed a 10-K/10-Q ([scope].forms) in the FSDS quarters: the companyfacts subset."""
+    """CIKs with an in-scope filing in the FSDS quarters."""
     forms = set(CONFIG["scope"]["forms"])
     ciks = set()
     for z in fsds_zips:
@@ -84,11 +73,7 @@ def in_scope_ciks(fsds_zips: list[Path]) -> list[int]:
 
 
 def fetch_companyfacts(ciks: list[int], ua: str):
-    """Download the SEC's bulk companyfacts.zip once and keep only the in-scope filers.
-
-    One 1.4 GB request instead of ~6,000 API calls. The result is a zip whose members
-    are exactly what https://data.sec.gov/api/xbrl/companyfacts/CIK##########.json returns.
-    """
+    """Download the bulk companyfacts.zip (one request instead of ~6,000) and keep the in-scope CIKs."""
     cfg = CONFIG["sources"]["companyfacts"]
     dest = SEED / "edgar" / cfg["archive"]
     if dest.exists():
@@ -124,7 +109,7 @@ def copy_stooq(src: Path):
                          "and pass --stooq-zip.")
     dest.parent.mkdir(parents=True, exist_ok=True)
     try:
-        os.link(src.expanduser(), dest)  # hard link: no extra disk space on the same volume
+        os.link(src.expanduser(), dest)  # hard link saves disk space
     except OSError:
         print("Copying Stooq zip...")
         shutil.copy2(src.expanduser(), dest)

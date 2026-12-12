@@ -1,8 +1,6 @@
-# AWS settings shared by every service that talks to "AWS" (Floci locally).
-# Floci accepts any credentials; account 000000000000 per the class setup.
-# These deliberately do NOT read the host's AWS_* variables: the class setup has you
-# `export AWS_ENDPOINT_URL=http://localhost:4566` for the AWS CLI, and inside a container
-# localhost is the container itself, not Floci. Override with PIPELINE_AWS_* if ever needed.
+# AWS settings for every service that talks to Floci (accepts any credentials).
+# Not read from the host's AWS_* vars: those point at localhost, which inside a
+# container is not Floci. Override with PIPELINE_AWS_* instead.
 x-aws-env: &aws-env
   AWS_ENDPOINT_URL: ${PIPELINE_AWS_ENDPOINT_URL:-http://floci:4566}
   S3_ENDPOINT_URL: ${PIPELINE_AWS_ENDPOINT_URL:-http://floci:4566}
@@ -32,7 +30,7 @@ services:
     environment:
       MONGO_INITDB_ROOT_USERNAME: ds4300
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:-ds4300}
-    # Cap WiredTiger's cache (default: half the VM's RAM) so Mongo leaves room for the Spark stages.
+    # Cap the WiredTiger cache to leave memory for Spark.
     command: ["mongod", "--wiredTigerCacheSizeGB", "1"]
     ports: ["27017:27017"]
     volumes: [mongodata:/data/db]
@@ -41,9 +39,7 @@ services:
       interval: 5s
       retries: 20
 
-  # Loads data/seed/ into Postgres + Mongo and writes docs/step2_baseline_counts.*
-  # Makes sure data/seed/ is complete: no-op if it is, otherwise downloads the archives in
-  # config/seed_mirror.toml (never the SEC or Stooq), verifies checksums, and extracts them.
+  # Downloads and verifies the seed archives if data/seed/ is incomplete.
   seed:
     image: python:3.11-slim
     command: ["python", "/app/restore_seed.py"]
@@ -55,6 +51,7 @@ services:
       - ./config:/app/config:ro
       - ./data:/data
 
+  # data/seed/ -> Postgres + Mongo, writes docs/step2_baseline_counts.*
   bootstrap:
     build:
       context: .
@@ -72,19 +69,19 @@ services:
       - ./config:/app/config:ro
       - ./docs:/app/docs
 
-  # Local AWS emulator (S3, Glue, Athena) used in class. All AWS calls go to http://floci:4566.
+  # Local AWS emulator (S3, Glue, Athena).
   floci:
     image: floci/floci:2.6.0
     environment:
-      FLOCI_STORAGE_MODE: persistent   # keep S3 objects + Glue catalog across restarts
+      FLOCI_STORAGE_MODE: persistent   # keep S3 and Glue data across restarts
     ports: ["4566:4566"]
     volumes:
       - flocidata:/app/data
-      # Floci's Athena runs each query in a container it starts itself, so it needs the Docker socket.
+      # Floci's Athena runs queries in its own containers, so it needs the Docker socket.
       - /var/run/docker.sock:/var/run/docker.sock
-    # healthcheck is built into the image
+    # healthcheck comes from the image
 
-  # Source DBs -> s3://<S3_BUCKET>/raw/<dataset>/<date>/ + manifests (writes docs/step3_manifests/)
+  # Source DBs -> s3://<S3_BUCKET>/raw/ + manifests (Step 3)
   extract_load:
     build:
       context: .
@@ -100,7 +97,7 @@ services:
       - ./config:/app/config:ro
       - ./docs:/app/docs
 
-  # Bronze (S3) -> cleaned silver Iceberg tables in the Glue Data Catalog (writes docs/step4_cleaning_counts.*)
+  # Bronze -> silver Iceberg tables (Step 4)
   transform:
     build:
       context: .
@@ -110,16 +107,16 @@ services:
       floci: { condition: service_healthy }
     environment:
       <<: *aws-env
-      ICEBERG_CATALOG_TYPE: ${ICEBERG_CATALOG_TYPE:-}  # empty = [silver].catalog_type (glue)
+      ICEBERG_CATALOG_TYPE: ${ICEBERG_CATALOG_TYPE:-}  # empty = use pipeline.toml
     volumes:
       - ./config:/app/config:ro
       - ./docs:/app/docs
 
-  # Silver -> integrated gold Iceberg tables (Glue database `gold`), then key checks (writes docs/step5_join_counts.*)
+  # Silver -> gold tables, then key checks (Step 5)
   integrate:
     build:
       context: .
-      dockerfile: spark/Dockerfile   # same image as transform; only the command differs
+      dockerfile: spark/Dockerfile   # same image as transform
     depends_on:
       transform: { condition: service_completed_successfully }
       floci: { condition: service_healthy }
@@ -131,12 +128,11 @@ services:
       - ./config:/app/config:ro
       - ./docs:/app/docs
 
-  # Step 6: row counts source -> bronze -> silver -> gold, key checks, and three record traces that also read the
-  # source DBs (writes docs/step6_validation.* and docs/step6_traces.*). Exits non-zero on any unexplained difference.
+  # Count reconciliation, key checks and record traces (Step 6). Fails on any mismatch.
   validate:
     build:
       context: .
-      dockerfile: spark/validate.Dockerfile   # = the transform image + psycopg/pymongo
+      dockerfile: spark/validate.Dockerfile   # transform image + psycopg/pymongo
       additional_contexts:
         spark_image: service:transform
     depends_on:
@@ -154,8 +150,7 @@ services:
       - ./config:/app/config:ro
       - ./docs:/app/docs
 
-  # Step 7: saves athena/queries/*.sql as Athena named queries, runs them on Floci's Athena,
-  # and writes docs/step7_query_results.md. Reuses the extract_load image (it has boto3).
+  # Saves and runs the Athena queries (Step 7). Reuses the extract_load image for boto3.
   serve:
     build:
       context: .

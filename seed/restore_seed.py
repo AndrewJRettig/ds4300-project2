@@ -1,13 +1,5 @@
-"""`seed` compose service: make sure data/seed/ is complete before bootstrap runs.
-
-- If data/seed/ already holds every expected file, do nothing.
-- Otherwise download the archives listed in config/seed_mirror.toml (each
-  file's `url`, else base_url/<name>; SEED_BASE_URL overrides base_url),
-  verify size + SHA-256, and extract them. Archives already sitting in
-  data/seed_dist/ with the right checksum are used without downloading.
-
-This never contacts the SEC or Stooq, so repeated `docker compose up` runs
-don't spam the original sources.
+"""`seed` service: if data/seed/ is incomplete, download the archives in config/seed_mirror.toml,
+check size and SHA-256, and extract them. Never contacts the SEC or Stooq.
 """
 
 import hashlib
@@ -47,7 +39,7 @@ def sha256(path: Path) -> str:
 
 
 def fetch(base_url: str, spec: dict) -> Path:
-    """Download one archive (cached in data/seed_dist/) and verify its size and SHA-256."""
+    """Download one archive into data/seed_dist/ (unless cached) and verify it."""
     dest = DIST / spec["name"]
     if dest.exists() and dest.stat().st_size == spec["bytes"] and sha256(dest) == spec["sha256"]:
         return dest
@@ -69,14 +61,14 @@ def fetch(base_url: str, spec: dict) -> Path:
 def extract(archive: Path, spec: dict):
     target = (SEED / spec["extract_to"]).resolve()
     target.mkdir(parents=True, exist_ok=True)
-    if archive.suffix == ".zip":  # the Stooq and companyfacts zips are used as-is, not unpacked
+    if archive.suffix == ".zip":  # zips are used as-is
         shutil.copyfile(archive, target / archive.name)
         with zipfile.ZipFile(target / archive.name) as zf:
             if bad := zf.testzip():
                 sys.exit(f"{archive.name}: corrupt member {bad}")
         return
     with tarfile.open(archive) as tar:
-        tar.extractall(target, filter="data")  # "data" filter blocks path traversal
+        tar.extractall(target, filter="data")  # blocks path traversal
 
 
 def main():

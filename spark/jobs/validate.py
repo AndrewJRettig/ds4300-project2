@@ -1,16 +1,7 @@
-"""Step 6: validate the whole pipeline end to end.
+"""Step 6: reconcile row counts source -> bronze -> silver -> gold, check keys, and trace three records.
+Any unexplained difference fails the job. Writes docs/step6_validation.* and docs/step6_traces.*
 
-1. Count reconciliation, per dataset and hop: Step 2 baseline -> source now -> bronze manifest -> bronze files
-   (read back from S3, exactly the files the manifest lists) -> silver Iceberg tables -> gold Iceberg tables. Every
-   difference gets a computed explanation (exact duplicates removed, arrays exploded into child tables, filings
-   outside 10-K/10-Q, join failures). Exact duplicates are recounted here independently, on the raw bronze strings,
-   and must equal what silver reports. A difference the documented removals do not account for fails the job.
-2. Key checks: NULL counts and uniqueness of join keys in gold and silver, plus referential checks
-   (every gold key exists in the silver table it was joined from).
-3. Three record traces (trace_records.py), source -> bronze -> silver -> gold, with gold values recomputed from source.
-
-Writes docs/step6_validation.{json,md} (and docs/step6_traces.{json,md}); exits 1 if anything fails.
-Usage: spark-submit validate.py   (needs PG_DSN, MONGO_URI and the AWS/Floci env vars)
+Usage: spark-submit validate.py   (needs PG_DSN, MONGO_URI and the AWS env vars)
 """
 
 from __future__ import annotations
@@ -36,8 +27,7 @@ GOLD = CONFIG["gold"]
 GOLD_NS = f"{CATALOG}.{GOLD['namespace']}"
 VAL = CONFIG["validation"]
 FORMS = CONFIG["scope"]["forms"]
-# Lineage columns that do not take part in "exact duplicate" (same as silver.py's dedupe): the FSDS quarterly file a
-# row came from and the Stooq file.
+# Lineage columns, ignored when finding exact duplicates (as in silver.py).
 LINEAGE = {"fsds_sub": "source_quarter", "fsds_num": "source_quarter", "stooq_prices": "source_file"}
 DOCS = APP / "docs"
 
@@ -50,7 +40,7 @@ def n(v) -> str:
 
 def hop(dataset: str, step: str, from_label: str, from_rows, to_label: str, to_rows, explanation: str,
         ok: bool | None = None):
-    """ok=None: informational (rows are aggregated/looked up, not carried one-to-one)."""
+    """ok=None means informational only."""
     status = "INFO" if ok is None else ("PASS" if ok else "FAIL")
     diff = to_rows - from_rows if isinstance(from_rows, int) and isinstance(to_rows, int) else None
     REPORT["reconciliation"].append({"dataset": dataset, "hop": step, "from": from_label, "from_rows": from_rows,
@@ -83,8 +73,7 @@ def source_counts() -> dict:
     return live
 
 
-# companyfacts parse schema for the recount (written here, not imported from silver.py): taxonomy and tag levels are
-# JSON object keys, so maps; every leaf is read as its raw JSON text.
+# Separate companyfacts schema (not imported from silver.py) so the recount is independent.
 CF_VALUE_FIELDS = ["start", "end", "val", "accn", "fy", "fp", "form", "filed", "frame"]
 CF_BRONZE_SCHEMA = T.StructType([
     T.StructField("_id", T.StringType()), T.StructField("cik", T.StringType()),
@@ -101,14 +90,12 @@ def asize(c):
 
 
 def raw_duplicates(df: DataFrame, exclude: list[str], rows: int) -> int:
-    """Rows that are exact duplicates of another row on every raw column except `exclude` (lineage)."""
+    """Rows that duplicate another row on every raw column except `exclude`."""
     return rows - df.select(*[c for c in df.columns if c not in exclude]).distinct().count()
 
 
 def companyfacts_recount(spark, files: list[str]) -> dict:
-    """Independent recount over the bronze JSON lines: documents, distinct documents (exact duplicate lines), every
-    fact value (explode, not silver's per-document aggregate), the values in silver's scope, and exact duplicates
-    among those (all raw fields equal)."""
+    """Recount documents, fact values, in-scope values and exact duplicates from the bronze JSON."""
     lines = spark.read.text(files)
     r = lines.agg(F.count(F.lit(1)).alias("docs"),
                   F.countDistinct(F.xxhash64("value"), F.length("value"), F.md5("value")).alias("distinct_docs")).first()
@@ -128,7 +115,7 @@ def companyfacts_recount(spark, files: list[str]) -> dict:
 
 
 def dedupe_explanation(m: dict, recounted: int) -> tuple[str, bool]:
-    """Compare silver's reported exact-duplicate removals with the independent recount on raw bronze values."""
+    """Compare silver's duplicate removals with the recount."""
     removed, collapsed = m.get("exact_duplicates_removed"), m.get("collapsed_after_typing", 0)
     if removed is None:
         return "no step4 counts for this table", False
@@ -176,7 +163,7 @@ def reconcile(spark):
             "(source reloaded after the extract): rerun extract_load and the downstream stages",
             at_extract == manifest["total_rows"] == live[obj])
 
-        files = bronze_files(prefix, manifest)  # exactly the manifest's files, never a glob over the prefix
+        files = bronze_files(prefix, manifest)
         if system == "postgres":
             bronze_df = spark.read.parquet(*files)
             actual = bronze_df.count()
@@ -207,8 +194,7 @@ def reconcile(spark):
             hop(dataset, f"bronze -> silver.{dataset}", "bronze rows", actual, f"`silver.{dataset}`", s_rows, expl, ok)
             summary[dataset] = {"source": live[obj], "bronze": actual, "silver": {dataset: s_rows}}
         else:
-            # One document -> one company row; facts exploded (taxonomy -> tag -> unit -> values[]) into the fact table,
-            # filtered to the values filed on/after the cutoff.
+            # One company row per document; facts exploded and filtered by filed date.
             summary[dataset] = {"source": live[obj], "bronze": actual, "silver": {}}
             filtered = cf["values"] - cf["kept"]
             for table, src_rows, src_label, recounted, how in (
@@ -236,7 +222,7 @@ def reconcile(spark):
                 hop(dataset, f"bronze -> silver.{table}", src_label, src_rows, f"`silver.{table}`", s_rows, expl, ok)
                 summary[dataset]["silver"][table] = s_rows
 
-    # ---- silver -> gold, recomputed independently of gold.py and cross-checked with step5 counts.
+    # ---- silver -> gold, recomputed without gold.py's code
     buckets = {f["bucket"]: f["count"] for f in step5.get("join_failures", [])}
     dataset_cf = next(d for d, sp in BRONZE["datasets"].items() if sp["object"] == "edgar.companyfacts")
     sub = silver("fsds_sub")
@@ -250,9 +236,7 @@ def reconcile(spark):
     stooq = silver("stooq_prices").filter(F.col("close") > 0).select("ticker").distinct()
     no_company = scope.join(companies, "cik", "left_anti").count()
     matched = scope.join(companies, "cik", "left_semi")
-    # Ticker re-derived here (not gold.py's code): a filing's instance prefix matches a Stooq ticker exactly or after
-    # removing '-' from the Stooq ticker; the company takes its latest matching filing's ticker; a ticker claimed by
-    # several companies stays with the one claiming it in the most filings (then the lowest CIK).
+    # Ticker matching redone here, same rules as gold.py.
     squashed = stooq.select("ticker", F.regexp_replace("ticker", "-", "").alias("instance_ticker"))
     hits = matched.join(squashed, "instance_ticker")
     hits = (hits.withColumn("_r", F.row_number().over(Window.partitionBy("adsh").orderBy(
@@ -317,7 +301,7 @@ def reconcile(spark):
     if fr_src > fr_cover:
         REPORT["failures"].append(f"count: {fr_src:,} gold filings use cover-page shares but only {fr_cover:,} have the fact")
 
-    # fsds_num and stooq_prices are not carried row-for-row: facts become columns, prices are looked up.
+    # fsds_num and stooq_prices are lookups, not carried row-for-row.
     used = (silver("fsds_num").join(fr.select("adsh"), "adsh", "left_semi")
             .filter(F.col("segments").isNull() & F.col("coreg").isNull()
                     & F.col("tag").isin([t for ts in CONFIG["financial_tags"].values() if isinstance(ts, list)
@@ -351,7 +335,7 @@ def reconcile(spark):
 
 def key_check(table: str, df: DataFrame, not_null: list[str], unique: list[str] | None, strict: bool,
               flagged: int | None = None, pattern: tuple[str, str] | None = None):
-    """strict: duplicates fail. Otherwise duplicates must equal the count silver flagged (`flagged`)."""
+    """strict: any duplicate fails. Otherwise duplicates must equal `flagged`."""
     aggs = [F.count(F.lit(1)).alias("rows")] + [F.sum(F.col(c).isNull().cast("int")).alias(c) for c in not_null]
     if pattern:
         aggs.append(F.sum((~F.col(pattern[0]).rlike(pattern[1])).cast("int")).alias("_bad_format"))
@@ -405,7 +389,7 @@ def key_checks(spark):
     key_check("gold.company_valuation", g("company_valuation"), ["cik", "ticker", "adsh", "filed"], ["cik"], True, pattern=CIK)
     key_check("gold.company_valuation (adsh)", g("company_valuation"), [], ["adsh"], True)
 
-    # Silver keys the gold joins rely on. fsds_num's natural key is documented as not unique (flagged).
+    # Silver join keys (fsds_num's key is not unique, so duplicates are only flagged).
     key_check("silver.fsds_sub", s("fsds_sub"), ["adsh", "cik"], ["adsh"], False, flagged("fsds_sub"), CIK)
     key_check("silver.fsds_num", s("fsds_num"), ["adsh", "tag", "version", "ddate", "qtrs", "uom"],
               ["adsh", "tag", "version", "ddate", "qtrs", "uom", "segments", "coreg"], False, flagged("fsds_num"))
@@ -417,7 +401,7 @@ def key_checks(spark):
     key_check("silver.stooq_prices", s("stooq_prices"), ["ticker", "trade_date"], ["ticker", "trade_date"], False,
               flagged("stooq_prices"))
 
-    # Referential integrity: every gold key exists where it was joined from.
+    # Every gold key exists in the table it was joined from.
     fr, cv = g("filing_returns"), g("company_valuation")
     ref_check("gold.filing_returns.adsh in silver.fsds_sub.adsh", fr, s("fsds_sub"), ["adsh"])
     ref_check("gold.filing_returns.cik in silver.companyfacts_companies.cik", fr, s("companyfacts_companies"), ["cik"])
@@ -500,7 +484,7 @@ def main():
         print(title)
         try:
             phase(spark)
-        except Exception as exc:  # e.g. a missing table: record it and still write the report
+        except Exception as exc:  # still write the report
             traceback.print_exc()
             REPORT["failures"].append(f"{title.lower()} aborted: {str(exc).splitlines()[0]}")
     print("Record traces")

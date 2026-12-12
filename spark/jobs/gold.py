@@ -1,24 +1,8 @@
-"""Step 5: silver Iceberg tables -> integrated gold Iceberg tables + join-failure accounting.
+"""Step 5: join the silver tables into gold.filing_returns (Q1) and gold.company_valuation (Q2), and write the
+join-failure counts to docs/step5_join_counts.*
 
-Join path (all keys normalized in Step 4):
-  fsds_sub (10-K/10-Q) --cik--------------> companyfacts_companies (one document per company; gold requires one)
-                       --(cik, adsh=accn)--> companyfacts_facts (dei:EntityCommonStockSharesOutstanding, cover page)
-                       --instance_ticker---> stooq_prices.ticker (exact, else Stooq ticker without '-', e.g. BFB -> BF-B)
-                       --adsh-------------> fsds_num (company-level financial facts)
-The company's ticker = the derived ticker of its most recent in-scope filing whose instance prefix matches Stooq; a
-ticker claimed by several CIKs goes to the CIK with the most filings claiming it (then the lowest CIK).
-
-Writes (createOrReplace, so reruns replace):
-  gold.filing_returns     one row per original 10-K/10-Q filing whose company has a companyfacts document and maps to
-                          a Stooq ticker, with market cap at filing and size bucket (Q1)
-  gold.company_valuation  one row per company (cik) as of its latest in-scope 10-K, with P/E and P/S (Q2)
-
-Event date = reaction_date: the EDGAR acceptance date if accepted before the market close ([gold].market_close_et,
-US Eastern), else the next calendar day. Returns run from the last close strictly before it to the k-th trading
-day on/after it; the valuation price is the first close on/after it. P/E and P/S use EPS and share counts restated
-for a split detected after the 10-K (Stooq prices are split-adjusted).
-and docs/step5_join_counts.{json,md}: rows on each side of every join that fail to match, with examples
-and the hypothesized reason. Every number in those files is computed here.
+Joins: fsds_sub -> companyfacts on cik (cover shares on accn = adsh), -> Stooq on the instance ticker,
+-> fsds_num on adsh.
 
 Usage: spark-submit gold.py
 """
@@ -40,7 +24,7 @@ from common import APP, CATALOG, CONFIG, NAMESPACE as SILVER_NS, spark_session
 GOLD = CONFIG["gold"]
 TAGS = CONFIG["financial_tags"]
 GOLD_NS = f"{CATALOG}.{GOLD['namespace']}"
-FORMS = CONFIG["scope"]["forms"]  # single source for the in-scope forms (seed download, gold, validation)
+FORMS = CONFIG["scope"]["forms"]
 QTRS_BY_FORM = {f: int(q) for f, q in GOLD["qtrs_by_form"].items()}
 if set(FORMS) - set(QTRS_BY_FORM):
     raise ValueError(f"[gold].qtrs_by_form has no period length for {sorted(set(FORMS) - set(QTRS_BY_FORM))}")
@@ -49,7 +33,7 @@ GAP = int(GOLD["max_price_gap_days"])
 WINDOW_MAX = {int(h): int(d) for h, d in GOLD["return_window_max_days"].items()}
 if set(HORIZONS) - set(WINDOW_MAX):
     raise ValueError(f"[gold].return_window_max_days has no limit for horizons {sorted(set(HORIZONS) - set(WINDOW_MAX))}")
-MARKET_CLOSE = GOLD["market_close_et"]  # "HH:MM", compared with the ET wall-clock time of fsds_sub.accepted
+MARKET_CLOSE = GOLD["market_close_et"]  # ET
 if not re.fullmatch(r"\d{2}:\d{2}", MARKET_CLOSE):
     raise ValueError(f"[gold].market_close_et must be HH:MM, got {MARKET_CLOSE!r}")
 TOL = int(GOLD["prior_year_tolerance_days"])
@@ -62,21 +46,19 @@ SPLIT_TOL = float(GOLD["split_tolerance"])
 SPLIT_FALLBACK_RESTATE = bool(GOLD["split_fallback_restate"])
 
 REVENUE_TAGS = TAGS["revenue"]
-NI_TAGS = TAGS["net_income"]      # coalesced in config order (first tag with a current-period value)
-EPS_TAGS = TAGS["eps_diluted"]    # coalesced in config order
-WASO_TAG, CSO_TAG = TAGS["diluted_shares"]  # weighted-average diluted (flow) / shares outstanding (instant)
-# FSDS records per-share amounts with uom "USD" (not "USD/shares"); share counts use "shares". Non-USD
-# reporters (e.g. CNY, CAD) are excluded so ratios never mix currencies with USD Stooq prices.
+NI_TAGS = TAGS["net_income"]      # first tag with a value wins
+EPS_TAGS = TAGS["eps_diluted"]
+WASO_TAG, CSO_TAG = TAGS["diluted_shares"]
+# FSDS uses uom "USD" for EPS too. Non-USD filers are excluded since Stooq prices are in USD.
 UOM = {**{t: "USD" for t in REVENUE_TAGS + NI_TAGS + EPS_TAGS}, WASO_TAG: "shares", CSO_TAG: "shares"}
-INSTANT_TAGS = {CSO_TAG}  # balance-sheet (point-in-time) facts have qtrs = 0
+INSTANT_TAGS = {CSO_TAG}  # qtrs = 0
 ALL_TAGS = list(UOM)
-_q0 = sorted(CONFIG["scope"]["fsds_quarters"])[0]  # e.g. "2025q4" -> 2025-10-01
+_q0 = sorted(CONFIG["scope"]["fsds_quarters"])[0]
 WINDOW_START = date(int(_q0[:4]), (int(_q0[-1]) - 1) * 3 + 1, 1)
 
-# SIC division = range of the 2-digit major group; major group names from the SIC manual ([industry] in the config).
 SIC_DIVISIONS = [tuple(d) for d in CONFIG["industry"]["sic_divisions"]]
 SIC_MAJOR_GROUPS = {int(k): v for k, v in CONFIG["industry"]["sic_major_groups"].items()}
-COVER = TAGS["cover_shares"]  # companyfacts (taxonomy, tag, unit) of the cover-page shares outstanding
+COVER = TAGS["cover_shares"]
 EXCHANGE_BY_DIR = CONFIG["sources"]["stooq"]["exchange_by_dir"]
 SIZE_SMALL_MAX, SIZE_LARGE_MIN = float(GOLD["size_small_max"]), float(GOLD["size_large_min"])
 SHARES_SRC = {"cover": "companyfacts_cover", WASO_TAG: "fsds_diluted_weighted_avg", CSO_TAG: "fsds_shares_outstanding"}
@@ -89,20 +71,20 @@ def silver(spark, name: str) -> DataFrame:
 
 
 def first_per(df: DataFrame, key: list[str], order: list) -> DataFrame:
-    """Deterministically keep one row per key (silver flags natural-key duplicates instead of dropping them)."""
+    """Keep one row per key, deterministically."""
     w = Window.partitionBy(*key).orderBy(*order)
     return df.withColumn("_rn", F.row_number().over(w)).filter("_rn = 1").drop("_rn")
 
 
 def sic_major_group(c):
-    """'36 Electronic & Other Electrical Equipment' from the 4-digit SIC (NULL for NULL/0 or an unknown group)."""
+    """e.g. '36 Electronic & Other Electrical Equipment'; NULL if unknown."""
     major = F.floor(c / 100).cast("int")
     m = F.create_map(*[x for k, v in sorted(SIC_MAJOR_GROUPS.items()) for x in (F.lit(k), F.lit(f"{k:02d} {v}"))])
     return F.when(c.isNull() | (c == 0), None).otherwise(m[major])
 
 
 def size_bucket(mcap):
-    """small < [gold].size_small_max ($2B) <= mid < size_large_min ($10B) <= large; unknown without a market cap."""
+    """small / mid / large by market cap, 'unknown' if missing."""
     return (F.when(mcap.isNull(), "unknown").when(mcap < SIZE_SMALL_MAX, "small")
             .when(mcap < SIZE_LARGE_MIN, "mid").otherwise("large"))
 
@@ -143,7 +125,7 @@ def breakdown(name: str, df: DataFrame, col: str):
 
 
 def historic_columns(spark, table: str) -> list[str]:
-    """Top-level column names of every schema in the Iceberg table's history (what the Glue entry still lists)."""
+    """Columns from every schema in the table's history."""
     jvm = spark.sparkContext._jvm
     tbl = jvm.org.apache.iceberg.spark.Spark3Util.loadIcebergTable(spark._jsparkSession, table)
     return [f.name() for sc in list(tbl.schemas().values()) for f in list(sc.columns())]
@@ -151,9 +133,8 @@ def historic_columns(spark, table: str) -> list[str]:
 
 def write_gold(df: DataFrame, name: str, key: str) -> int:
     table = f"{GOLD_NS}.{name}"
-    # If the columns changed (e.g. after a redesign), drop the table first: Iceberg's GlueCatalog keeps removed columns
-    # in the Glue table definition (flagged non-current), and Floci's Athena (DuckDB) selects every Glue column, so a
-    # query would fail on a column that no longer exists. Same schema -> createOrReplace keeps the table.
+    # Drop the table if its columns changed: Glue keeps removed columns and Floci's Athena would then fail
+    # selecting them.
     if df.sparkSession.catalog.tableExists(table) and (df.sparkSession.table(table).columns != df.columns
                                                          or set(historic_columns(df.sparkSession, table)) - set(df.columns)):
         df.sparkSession.sql(f"DROP TABLE {table} PURGE")
@@ -175,16 +156,12 @@ def write_gold(df: DataFrame, name: str, key: str) -> int:
 
 
 def accepted_after_close():
-    """fsds_sub.accepted is EDGAR's acceptance time as US Eastern wall-clock time, stored without a zone. The Spark
-    session time zone is pinned to UTC (common.py), so to_timestamp() kept the wall-clock digits and
-    date_format() returns them unchanged: 'HH:mm' here is the ET hour and minute. NULL if accepted is NULL."""
+    """accepted is ET wall-clock time; the session is UTC, so 'HH:mm' gives the ET time unchanged."""
     return F.when(F.col("accepted").isNotNull(), F.date_format("accepted", "HH:mm") >= F.lit(MARKET_CLOSE))
 
 
 def reaction_date():
-    """First calendar date on which the market could trade on the filing: the acceptance date if it was accepted
-    before the close, else the next calendar day (non-trading days are skipped by the trading-day index). Falls
-    back to `filed` when accepted is NULL."""
+    """Accepted date if before 16:00 ET, else the next day. Falls back to `filed`."""
     acc_date = F.to_date("accepted")
     return (F.when(F.col("accepted").isNull(), F.col("filed"))
             .when(accepted_after_close(), F.date_add(acc_date, 1)).otherwise(acc_date))
@@ -196,7 +173,7 @@ def load_inputs(spark):
     filings = first_per(sub.filter(F.col("form").isin(FORMS)), ["adsh"], ["source_quarter"]).select(
         "adsh", "cik", F.col("cik_int"), F.col("name").alias("fsds_name"), F.col("sic").alias("fsds_sic"), "form",
         "fy", "fp", "period", "filed", "instance", "instance_ticker",
-        # Stored as TIMESTAMP_NTZ (no zone) in gold: the digits are ET wall-clock time, not a UTC instant.
+        # TIMESTAMP_NTZ: ET wall-clock, not UTC.
         F.col("accepted").cast("timestamp_ntz").alias("accepted"),
         accepted_after_close().alias("accepted_after_close"), reaction_date().alias("reaction_date")
     ).persist(StorageLevel.MEMORY_AND_DISK)
@@ -204,9 +181,7 @@ def load_inputs(spark):
     companies = first_per(silver(spark, "companyfacts_companies"), ["cik"], ["cik_int"]).select(
         "cik", F.col("entity_name").alias("name"), "fact_count").persist()
 
-    # Cover-page shares outstanding per (cik, accn) of an in-scope filing. A filing can report the fact for several
-    # dates (or classes, but dimensional facts are not in companyfacts): the latest period_end wins. Distinct
-    # values at that date that disagree are excluded (counted), like conflicting fsds_num facts.
+    # Cover-page shares per (cik, accn): latest period_end wins; conflicting values are excluded and counted.
     cover_all = (silver(spark, "companyfacts_facts")
                  .filter((F.col("taxonomy") == COVER["taxonomy"]) & (F.col("tag") == COVER["tag"])
                          & (F.col("unit") == COVER["unit"]) & F.col("val").isNotNull())
@@ -219,7 +194,7 @@ def load_inputs(spark):
              .withColumnRenamed("accn", "adsh").withColumnRenamed("period_end", "cover_shares_date")
              .persist())
 
-    # One close per (ticker, trade_date): silver keeps collisions (e.g. 'BRK.B' and 'BRK-B' files) flagged.
+    # One close per (ticker, trade_date); silver only flags duplicates.
     prices = first_per(silver(spark, "stooq_prices").filter(F.col("close") > 0), ["ticker", "trade_date"],
                        ["source_file"]).select("ticker", "trade_date", "close", "source_file")
     ex_dir = F.regexp_extract("source_file", "/(" + "|".join(EXCHANGE_BY_DIR) + ")/", 1)
@@ -240,10 +215,8 @@ def load_inputs(spark):
 
 
 def derive_tickers(filings: DataFrame, stooq_tickers: DataFrame):
-    """Per filing: the Stooq ticker its instance prefix names (exact, else unique match after removing '-' from Stooq
-    tickers, else the alphabetically first of several = 'ambiguous'). Per company: the ticker of its most recent filing
-    with a match. A ticker claimed by several companies goes to the one with the most filings naming it, then the
-    lowest CIK. Returns (filing matches, company tickers, contested losers)."""
+    """Match instance prefixes to Stooq tickers (exact, else with '-' removed). Each company gets the ticker of its
+    latest matched filing; a shared ticker goes to the CIK with the most filings. Returns (matches, tickers, losers)."""
     sq = stooq_tickers.select("ticker", "exchange", F.regexp_replace("ticker", "-", "").alias("_squashed"))
     cand = (filings.filter(F.col("instance_ticker").isNotNull())
             .select("adsh", "cik", "cik_int", "filed", "instance_ticker")
@@ -272,8 +245,7 @@ def derive_tickers(filings: DataFrame, stooq_tickers: DataFrame):
 
 
 def load_facts(spark, filings: DataFrame) -> DataFrame:
-    """Company-level facts (no segments/coreg) for the needed tags, one value per (adsh, tag, ddate, qtrs).
-    Values that disagree for the same key (across versions / re-published quarters) are excluded and counted."""
+    """Company-level facts for the needed tags, one per (adsh, tag, ddate, qtrs). Conflicts are excluded and counted."""
     uom_ok = None
     for tag, uom in UOM.items():
         c = (F.col("tag") == tag) & (F.col("uom") == uom)
@@ -296,7 +268,7 @@ def load_facts(spark, filings: DataFrame) -> DataFrame:
 
 
 def financials(filings: DataFrame, facts: DataFrame) -> DataFrame:
-    """Per filing: current-period and prior-year values of each tag, then the revenue tag choice."""
+    """Current and prior-year value of each tag per filing."""
     q = F.lit(None).cast("int")
     for form, n in QTRS_BY_FORM.items():
         q = F.when(F.col("form") == form, F.lit(n)).otherwise(q)
@@ -315,8 +287,7 @@ def financials(filings: DataFrame, facts: DataFrame) -> DataFrame:
     out = filings.select("adsh").join(cur, "adsh", "left").join(prior, "adsh", "left")
 
     def pick(tags):
-        """First tag (config priority) with a current-period value; the prior year comes from the SAME tag, so
-        growth never compares two different definitions."""
+        """First tag with a current value; prior year uses the same tag."""
         tag, cur, pri = F.lit(None).cast("string"), F.lit(None).cast("double"), F.lit(None).cast("double")
         for t in reversed(tags):
             has = F.col(f"cur__{t}").isNotNull()
@@ -334,14 +305,12 @@ def financials(filings: DataFrame, facts: DataFrame) -> DataFrame:
         F.col(f"cur__{WASO_TAG}").alias("_waso"), F.col(f"cur__{CSO_TAG}").alias("_cso"))
 
 
-FSDS_SCALES = (1e3, 1e6)              # FSDS share counts are sometimes tagged in thousands/millions
-COVER_SCALES = (1e-3, 1e-6, 1e3, 1e6)  # cover-page counts also come x1000 too large (e.g. PKG 89,213,394,000)
+FSDS_SCALES = (1e3, 1e6)              # thousands/millions
+COVER_SCALES = (1e-3, 1e-6, 1e3, 1e6)  # cover page can be x1000 too large
 
 
 def shares_scale(shares, ni=None, eps=None, factors=FSDS_SCALES):
-    """Some filers tag share counts in thousands/millions (e.g. 716.4 for 716.4M shares) or, on the cover page,
-    x1000 too large. If shares x EPS does not reproduce net income (within SHARES_TOL) but shares x one of `factors`
-    does, return that factor, else 1."""
+    """Scale factor that makes shares x EPS match net income when the raw count doesn't, else 1."""
     ni = F.col("net_income_current") if ni is None else ni
     eps = F.col("eps_diluted") if eps is None else eps
     usable = ni.isNotNull() & eps.isNotNull() & (ni != 0) & (eps != 0)
@@ -356,10 +325,8 @@ def shares_scale(shares, ni=None, eps=None, factors=FSDS_SCALES):
 
 
 def split_factors(spark, ratios: DataFrame) -> DataFrame:
-    """ratios: (cik, split_share_ratio = later filing's share count / the 10-K's). Returns (cik, split_factor) for
-    ratios within +/- SPLIT_TOL (relative) of a configured split factor k (forward split) or 1/k (reverse split).
-    A join against the small factor table rather than a 30-branch CASE expression, which Spark would inline into
-    every ratio column derived from it."""
+    """(cik, split_factor) for ratios within SPLIT_TOL of a split factor k or 1/k. Joins a small factor table
+    instead of a big CASE, which Spark would inline everywhere."""
     factors = spark.createDataFrame([(k,) for k in SPLIT_FACTORS] + [(1.0 / k,) for k in SPLIT_FACTORS],
                                     "split_factor double")
     dist = F.abs(F.col("split_share_ratio") / F.col("split_factor") - 1)
@@ -369,8 +336,7 @@ def split_factors(spark, ratios: DataFrame) -> DataFrame:
 
 
 def price_points(filings_t: DataFrame, prices: DataFrame) -> DataFrame:
-    """Per filing (adsh, ticker, reaction_date): base close = last close strictly before the reaction date; close
-    on the k-th trading day on/after the reaction date for k in 1 and the return horizons."""
+    """Base close (last close before the reaction date) and the close k trading days on/after it."""
     px = (prices.join(filings_t.select("ticker").distinct(), "ticker", "left_semi")
           .withColumn("idx", F.row_number().over(Window.partitionBy("ticker").orderBy("trade_date")))
           .persist(StorageLevel.MEMORY_AND_DISK))
@@ -379,7 +345,7 @@ def price_points(filings_t: DataFrame, prices: DataFrame) -> DataFrame:
     before = (ft.alias("f").join(px.alias("p"), (F.col("f.ticker") == F.col("p.ticker"))
                                  & (F.col("p.trade_date") < F.col("f.reaction_date")))
               .groupBy("f.adsh").agg(F.max("p.idx").alias("base_idx")))
-    # base_idx = 0 when the ticker has no price before the reaction date: day k is then idx k (valuation price).
+    # base_idx = 0 if there is no earlier price.
     out = (ft.join(before, "adsh", "left").join(last_idx, "ticker", "left")
            .withColumn("_has_base", F.col("base_idx").isNotNull())
            .withColumn("base_idx", F.coalesce("base_idx", F.lit(0))))
@@ -478,7 +444,7 @@ def build(spark):
             f1.join(company_tk.select("cik"), "cik", "left_anti"), "filings",
             "Company-level buckets above: no instance prefix matches Stooq, or the ticker went to another CIK.",
             ["cik", "fsds_name", "adsh", "form", "instance"], distinct="cik", order=["cik", "adsh"])
-    # Prefix of this filing differs from the company ticker (ticker change during the window, or a generic name).
+    # Filing prefix differs from the company ticker.
     breakdown("filing_returns_instance_prefix_vs_company_ticker", filings_t.join(
         per_filing.select("adsh", F.col("ticker").alias("_own")), "adsh", "left").withColumn("prefix", F.expr("""
         CASE WHEN _own IS NULL THEN 'prefix of this filing matches no Stooq ticker (company ticker from another filing)'
@@ -504,9 +470,8 @@ def build(spark):
 
     # ---- financial facts and prices
     facts, facts_cached = load_facts(spark, filings_t)
-    # Every company-level share-count fact of every filing (all periods, not only the current one): the split check
-    # compares the same fact across filings. Checkpointed so it survives releasing the facts cache below.
-    # Diluted EPS facts (|EPS| >= 0.05, so cent rounding cannot fake a ratio) count too, with the inverse ratio.
+    # Share-count facts (all periods) and EPS facts >= 0.05 for the split check. Checkpointed since facts is
+    # unpersisted below.
     share_facts = facts.filter((F.col("tag").isin(WASO_TAG, CSO_TAG) & (F.col("value") > 0))
                                | (F.col("tag").isin(EPS_TAGS) & (F.abs("value") >= 0.05))).localCheckpoint(eager=True)
     fin = financials(filings_t, facts)
@@ -524,7 +489,7 @@ def build(spark):
         return F.signum(F.col(cur) - F.col(pri))
 
     def window_ok(h):
-        """Calendar span base_price_date -> day-h date within the configured limit (no halt/gap inside the window)."""
+        """Return window is within the calendar-day limit."""
         return F.datediff(F.col(f"d{h}"), F.col("d0")) <= WINDOW_MAX[h]
 
     rev_dir, ni_dir = direction("revenue_current", "revenue_prior_year"), direction("net_income_current", "net_income_prior_year")
@@ -533,7 +498,7 @@ def build(spark):
           .join(cover_ok, ["cik", "adsh"], "left")
           .withColumn("sic", F.col("fsds_sic"))
           .withColumn("sic_major_group", sic_major_group(F.col("sic")))
-          # FSDS fallback share count of each filing (weighted-average diluted, else shares outstanding), scale-fixed
+          # FSDS share count fallback
           .withColumn("_fsds_shares", fsds_shares_raw * shares_scale(fsds_shares_raw))
           .withColumn("_fsds_src", F.when(F.col("_waso").isNotNull(), SHARES_SRC[WASO_TAG])
                       .when(F.col("_cso").isNotNull(), SHARES_SRC[CSO_TAG]))
@@ -554,8 +519,7 @@ def build(spark):
     for h in HORIZONS:
         df = df.withColumn(f"ret_{h}d", F.when(price_ok & F.col(f"c{h}").isNotNull() & window_ok(h),
                                                F.col(f"c{h}") / F.col("c0") - 1))
-    # Materialize and cut the lineage: df is self-joined below (split check), and nesting cached plans makes Spark
-    # build exponentially long plan strings (driver OOM). Then release the inputs only df needed.
+    # Cut the lineage: nested cached plans made the driver run out of memory.
     df = df.localCheckpoint(eager=True)
     for cached in (pts_px, facts_cached):
         cached.unpersist()
@@ -616,7 +580,7 @@ def build(spark):
               "sic_division")
     breakdown("filing_returns_by_growth_bucket", df, "growth_bucket")
 
-    # ---- company_valuation: latest in-scope 10-K per company (latest fiscal period, then latest filing)
+    # ---- company_valuation: latest 10-K per company
     tenk = df.filter(F.col("form") == "10-K")
     only_10q = df.select("cik").distinct().join(tenk.select("cik").distinct(), "cik", "left_anti").join(
         df.groupBy("cik").agg(F.min("name").alias("name"), F.min("ticker").alias("ticker")), "cik")
@@ -625,14 +589,9 @@ def build(spark):
             "late or only as an amendment, or the company newly registered.", ["cik", "name", "ticker"])
     latest = first_per(tenk, ["cik"], [F.desc("period"), F.desc("filed"), F.desc("adsh")])
 
-    # Split check. Stooq closes are split-adjusted to the snapshot date; the 10-K's EPS and share count are as
-    # filed. A split after the 10-K makes later filings restate share counts retroactively, so:
-    # (1) restated_fact: the same share-count fact (tag, ddate, qtrs; e.g. shares outstanding at the 10-K's fiscal
-    #     year-end, repeated as a balance-sheet comparative in every later 10-Q) in the company's latest later filing
-    #     that repeats one, divided by the 10-K's value. Exact: a split gives k, issuance or buybacks give 1. A
-    #     re-reported diluted EPS fact (e.g. a prior-year quarter) gives 1/k; share counts are preferred.
-    # (2) share_count_change (fallback, no common fact): the latest later filing's current share count / the 10-K's.
-    #     Issuance and mergers also move it, so a match is only flagged unless [gold].split_fallback_restate.
+    # Split check (Stooq prices are split-adjusted, the 10-K is not):
+    # (1) restated_fact: same fact re-reported in a later filing / the 10-K value (EPS gives 1/k).
+    # (2) share_count_change: fallback, only flagged unless split_fallback_restate.
     k_side = latest.select("cik", F.col("adsh").alias("_k_adsh"), F.col("filed").alias("_k_filed"))
     k_facts = k_side.join(share_facts.withColumnRenamed("adsh", "_k_adsh").withColumnRenamed("value", "_k_value"),
                           "_k_adsh")
@@ -682,8 +641,7 @@ def build(spark):
          .withColumn("split_unconfirmed", F.col("_match").isNotNull() & ~applied)
          .withColumn("eps_diluted", F.col("eps_diluted_as_filed") / F.col("split_factor"))
          .withColumn("diluted_shares", F.col("diluted_shares_as_filed") * F.col("split_factor"))
-         # Market cap: cover-page shares (companyfacts) for this 10-K's accn, else the FSDS count; the split
-         # factor applies to whichever count is used (both are as of the 10-K, i.e. before the detected split).
+         # Market cap: cover-page shares, else FSDS, times the split factor.
          .withColumn("shares_outstanding", F.col("shares_outstanding_as_filed") * F.col("split_factor"))
          .withColumn("market_cap", F.col("price") * F.col("shares_outstanding"))
          .withColumn("size_bucket", size_bucket(F.col("market_cap")))
@@ -706,9 +664,7 @@ def build(spark):
         "pe_extreme", "ps_ratio", "ps_extreme")
     write_gold(company_valuation, "company_valuation", "cik")
 
-    # ---- filing_returns: market cap at filing = base close x the filing's shares (cover page, else FSDS). A split
-    # detected after the company's latest 10-K also restates the shares of every filing filed up to that 10-K
-    # (Stooq's base close is split-adjusted); filings after the 10-K are left as filed.
+    # ---- filing_returns: a split found after the latest 10-K also applies to filings up to that 10-K.
     splits = v.select("cik", F.col("filed").alias("_k_filed"), F.col("split_factor").alias("_k_split"))
     df = (df.join(splits, "cik", "left")
           .withColumn("shares_split_factor", F.when(F.col("filed") <= F.col("_k_filed"), F.col("_k_split"))

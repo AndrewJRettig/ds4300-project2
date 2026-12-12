@@ -1,10 +1,6 @@
-"""Step 1 feasibility check: profile the three sources before building the pipeline.
+"""Step 1 feasibility check: profile one FSDS quarter, the SEC ticker map and Stooq; writes docs/step1_profile.md.
 
-Downloads one FSDS quarter and the SEC ticker map (cached, so reruns make no
-requests), scans the local Stooq zip, and writes docs/step1_profile.md.
-
-Usage:
-    python planning/profile_sources.py --stooq-zip ~/Downloads/d_us_txt.zip [--quarter 2026q3]
+Usage: python planning/profile_sources.py --stooq-zip ~/Downloads/d_us_txt.zip [--quarter 2026q3]
 """
 
 import argparse
@@ -25,7 +21,7 @@ CACHE = ROOT / "data" / "planning"
 
 
 def download(url: str, dest: Path) -> Path:
-    """Fetch url once; later runs reuse the cached file."""
+    """Download url unless already cached."""
     if dest.exists():
         return dest
     ua = os.environ.get("SEC_USER_AGENT")
@@ -156,8 +152,7 @@ def main():
     parser.add_argument("--quarter", default=CONFIG["scope"]["fsds_quarters"][-1])
     args = parser.parse_args()
 
-    # Step 1 history: written for the first design (EDGAR submissions API). That config section was removed in the
-    # 2026-12-11 redesign, so its one setting used here is kept locally. Not used by the pipeline.
+    # Written for the first design; its [sources.edgar] config was removed, so the URL is a fallback here.
     edgar_cfg = CONFIG["sources"].get("edgar", {"ticker_map_url": "https://www.sec.gov/files/company_tickers_exchange.json"})
     fsds_cfg = CONFIG["sources"]["fsds"]
     seed_zip = ROOT / CONFIG["paths"]["seed_dir"] / "fsds" / f"{args.quarter}.zip"

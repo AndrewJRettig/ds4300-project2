@@ -1,17 +1,7 @@
-"""Step 6: trace configured records hop by hop: source system -> bronze (S3) -> silver -> gold.
+"""Step 6: trace each [[validation.traces]] filing source -> bronze -> silver -> gold, then recompute the gold
+values from the source rows in plain Python and compare. Writes docs/step6_traces.*
 
-For each [[validation.traces]] entry (an adsh) it shows the actual values at every hop:
-  PostgreSQL fsds.sub / fsds.num / prices.daily and MongoDB edgar.companyfacts (raw values, as loaded)
-  -> the bronze object key and raw row in s3://<bucket>/raw/...
-  -> the typed/normalized silver rows
-  -> the gold row(s)
-and then recomputes the gold metrics (reaction date, revenue, net income, growth, returns, share-scale and split
-checks, cover-page shares, market cap, size bucket, P/E, P/S) and the ticker derived from the instance file name
-straight from the SOURCE values and compares them with the gold row.
-Only the configured rule parameters (tags, units, thresholds) are shared with gold.py; the logic is reimplemented
-here in plain Python over Postgres/Mongo rows. Writes docs/step6_traces.{md,json}.
-
-Run standalone (spark-submit trace_records.py) or from validate.py. Needs PG_DSN and MONGO_URI.
+Usage: spark-submit trace_records.py (or called from validate.py). Needs PG_DSN and MONGO_URI.
 """
 
 from __future__ import annotations
@@ -31,7 +21,7 @@ from pyspark.sql import functions as F
 
 from common import APP, BUCKET, CATALOG, CONFIG, NAMESPACE as SILVER_NS, bronze_files, latest_bronze, spark_session
 
-# Rule parameters shared with gold.py (config values and the tag -> unit map), not its logic.
+# Only config values are shared with gold.py, not its logic.
 from gold import (COVER, CSO_TAG, EPS_TAGS, EXCHANGE_BY_DIR, FORMS, INSTANT_TAGS as INSTANT, MARKET_CLOSE, NI_TAGS,
                   QTRS_BY_FORM, REVENUE_TAGS, SHARES_SRC, SHARES_TOL, SIC_MAJOR_GROUPS, SIZE_LARGE_MIN, SIZE_SMALL_MAX,
                   SPLIT_FACTORS, SPLIT_FALLBACK_RESTATE, SPLIT_TOL, UOM as GOLD_UOM, WASO_TAG, WINDOW_MAX)
@@ -39,7 +29,7 @@ from gold import (COVER, CSO_TAG, EPS_TAGS, EXCHANGE_BY_DIR, FORMS, INSTANT_TAGS
 VAL = CONFIG["validation"]
 GOLD = CONFIG["gold"]
 GOLD_NS = f"{CATALOG}.{GOLD['namespace']}"
-# Allowed unit per tag, exactly as gold.py: FSDS stores per-share amounts (EPS) with uom 'USD', not 'USD/shares'.
+# Unit per tag, as in gold.py (EPS uses 'USD').
 UOM = {t: (u,) for t, u in GOLD_UOM.items()}
 HORIZONS = sorted(GOLD["return_horizons"])
 GAP, TOL = int(GOLD["max_price_gap_days"]), int(GOLD["prior_year_tolerance_days"])
@@ -61,7 +51,7 @@ SILVER_PX = ["ticker", "ticker_raw", "trade_date", "close", "source_file"]
 
 # ---------------------------------------------------------------- formatting
 
-LABELS = {"role", "pick", "object"}  # columns added by the trace, not data values
+LABELS = {"role", "pick", "object"}  # added by the trace
 
 
 def fmt(v) -> str:
@@ -99,7 +89,7 @@ def md_table(rows: list[dict], cols: list[str] | None = None) -> list[str]:
 
 
 def md_kv(row: dict) -> list[str]:
-    """One record as a two-column (field | value) table: wide rows stay readable on a slide."""
+    """One record as a field | value table."""
     return ["| field | value |", "|---|---|"] + [f"| `{k}` | {cell(v)} |" for k, v in row.items()]
 
 
@@ -133,15 +123,13 @@ def blank(v) -> bool:
 
 
 def company_level(r: dict) -> bool:
-    """Company-level fact with the unit gold expects for its tag and a value."""
+    """Company-level fact with the expected unit and a value."""
     return (r["tag"] in UOM and r["uom"] in UOM[r["tag"]] and blank(r["segments"]) and blank(r["coreg"])
             and not blank(r["value"]))
 
 
 def relevant_facts(num_rows: list[dict], period: date, form: str) -> tuple[list[dict], dict]:
-    """Source fsds.num rows the gold job would use (company level, expected unit and period length,
-    current period or prior year), tagged with their role; plus {(tag, role): value} after gold's rules
-    (one distinct value per (tag, ddate, qtrs), conflicting duplicates dropped, prior year = closest date)."""
+    """fsds.num rows gold would use, tagged with their role, plus {(tag, role): value} after gold's rules."""
     q = QTRS_BY_FORM[form]
     prior_target = minus_year(period)
     shown, groups = [], {}
@@ -169,7 +157,7 @@ def relevant_facts(num_rows: list[dict], period: date, form: str) -> tuple[list[
 
 
 def fact_values(num_rows: list[dict]) -> dict:
-    """{(tag, ddate 'YYYYMMDD', qtrs): {distinct values}} over company-level facts with the expected unit."""
+    """{(tag, ddate, qtrs): distinct values} for company-level facts."""
     out = {}
     for r in num_rows:
         if company_level(r):
@@ -178,8 +166,7 @@ def fact_values(num_rows: list[dict]) -> dict:
 
 
 def reaction(accepted: str | None, filed: date) -> tuple[datetime | None, bool | None, date]:
-    """Source `accepted` text ('2026-04-29 16:06:00.0', US Eastern wall-clock): (accepted, after the close?, reaction
-    date). Before the close -> the acceptance date; at/after -> the next calendar day; no accepted -> filed."""
+    """(accepted, after close?, reaction date) from the ET `accepted` text. No accepted -> filed."""
     if blank(accepted):
         return None, None, filed
     acc = datetime.strptime(accepted.strip()[:19], "%Y-%m-%d %H:%M:%S")
@@ -188,7 +175,7 @@ def reaction(accepted: str | None, filed: date) -> tuple[datetime | None, bool |
 
 
 def norm_ticker(t: str | None) -> str | None:
-    """Python version of silver's ticker normalization (upper/trim, strip '.US', '.' and '/' -> '-', 'JPM_D' -> 'JPM-PD')."""
+    """Python version of silver's ticker normalization."""
     if t is None:
         return None
     t = re.sub(r"\.US$", "", t.strip().upper())
@@ -201,8 +188,7 @@ TK_CFG = CONFIG["silver"]["instance_ticker"]
 
 
 def instance_prefix(instance: str | None) -> str | None:
-    """Python version of silver's instance_ticker: text before the first separator, uppercased, a trailing 8-digit
-    date removed ('main20260331_10q_htm.xml' -> 'MAIN')."""
+    """Python version of silver's instance_ticker."""
     if blank(instance):
         return None
     p = re.split("[" + re.escape(TK_CFG["separators"]) + "]", instance.strip(), maxsplit=1)[0].upper()
@@ -212,8 +198,7 @@ def instance_prefix(instance: str | None) -> str | None:
 
 
 def match_stooq(prefix: str | None, stooq: set[str]) -> tuple[str | None, str | None]:
-    """(ticker, how): exact Stooq ticker, else the unique (or alphabetically first) Stooq ticker equal to the prefix
-    once its '-' are removed ('BFB' -> 'BF-B')."""
+    """(ticker, how): exact match, else match with '-' removed ('BFB' -> 'BF-B')."""
     if prefix is None:
         return None, None
     if prefix in stooq:
@@ -223,9 +208,7 @@ def match_stooq(prefix: str | None, stooq: set[str]) -> tuple[str | None, str | 
 
 
 def company_tickers(subs: list[dict], stooq: set[str], with_doc: set[str]) -> dict:
-    """{cik10: (ticker, how, source adsh)} from source fsds.sub rows (in-scope forms, every company): the latest filing
-    whose instance prefix matches Stooq; a ticker claimed by several companies goes to the one with the most filings
-    naming it, then the lowest CIK. Only companies with a companyfacts document take part (as in gold)."""
+    """{cik10: (ticker, how, adsh)} from source fsds.sub rows, same rules as gold."""
     per = {}
     for r in subs:
         cik = f"{int(r['cik']):010d}"
@@ -243,8 +226,7 @@ def company_tickers(subs: list[dict], stooq: set[str], with_doc: set[str]) -> di
 
 
 def cover_shares(doc: dict, adsh: str) -> tuple[float | None, str | None, list[dict]]:
-    """Cover-page shares outstanding for this accession from the companyfacts document: values of
-    facts.<taxonomy>.<tag>.units.<unit> with accn = adsh; the latest `end`; NULL if values at that date disagree."""
+    """Cover-page shares for accn = adsh at the latest `end`; None if values disagree."""
     vals = (((doc.get("facts") or {}).get(COVER["taxonomy"]) or {}).get(COVER["tag"]) or {}).get("units", {}).get(COVER["unit"], [])
     mine = [v for v in vals if v.get("accn") == adsh]
     if not mine:
@@ -268,7 +250,7 @@ def major_group(sic) -> str | None:
 
 
 def shares_scale(shares: float | None, ni: float | None, eps: float | None, factors=(1e3, 1e6)) -> float:
-    """1 or one of `factors`: the first that makes shares x EPS reproduce net income (within the tolerance)."""
+    """First factor that makes shares x EPS match net income, else 1."""
     if shares is None or not ni or not eps:
         return 1.0
     fits = lambda k: abs(shares * k * eps / ni - 1) <= SHARES_TOL
@@ -276,7 +258,7 @@ def shares_scale(shares: float | None, ni: float | None, eps: float | None, fact
 
 
 def match_split(ratio: float | None) -> float | None:
-    """The configured split factor k or 1/k closest to ratio, if within the relative tolerance."""
+    """Closest split factor k or 1/k within tolerance."""
     if ratio is None or ratio <= 0:
         return None
     cands = [(abs(ratio / f - 1), f) for k in SPLIT_FACTORS for f in (float(k), 1.0 / k) if abs(ratio / f - 1) <= SPLIT_TOL]
@@ -284,14 +266,13 @@ def match_split(ratio: float | None) -> float | None:
 
 
 def pick(tags: list[str], cur, pri) -> tuple[str | None, float | None, float | None]:
-    """First tag (config order) with a current-period value; prior year from the same tag."""
+    """First tag with a current value; prior year from the same tag."""
     t = next((t for t in tags if cur(t) is not None), None)
     return (t, cur(t), pri(t)) if t else (None, None, None)
 
 
 def price_picks(px_rows: list[dict], start: date) -> dict:
-    """From the SOURCE price rows of one ticker: base = last close before the reaction date, day k = k-th trading
-    day on/after it. One row per date (the alphabetically first source file if two raw files normalize alike)."""
+    """Base close and day-k closes from the source price rows of one ticker."""
     by_date = {}
     for r in sorted(px_rows, key=lambda r: (r["date"], r["source_file"])):
         if not blank(r["close"]) and float(r["close"]) > 0:
@@ -307,10 +288,7 @@ def price_picks(px_rows: list[dict], start: date) -> dict:
 
 def split_check(sub: dict, own_num: list[dict], later: list[dict], later_num: list[dict],
                 shares_as_filed: float | None) -> dict:
-    """Split check from source rows. later = the company's in-scope filings filed after this 10-K (fsds.sub rows).
-    (1) restated_fact: a share-count (or diluted EPS, inverse ratio) fact with the same (tag, ddate, qtrs) in this
-    10-K and in the latest later filing that repeats one; (2) share_count_change fallback: the latest later filing's
-    current share count (scale-fixed) / this 10-K's."""
+    """Split check from source rows; `later` = the company's filings after this 10-K."""
     split_tags = {WASO_TAG, CSO_TAG, *EPS_TAGS}
 
     def usable(tag, v):
@@ -323,7 +301,7 @@ def split_check(sub: dict, own_num: list[dict], later: list[dict], later_num: li
         theirs = {k: next(iter(v)) for k, v in fact_values([r for r in later_num if r["adsh"] == f["adsh"]]).items()
                   if len(v) == 1 and k in own and usable(k[0], next(iter(v)))}
         if theirs:
-            # Prefer share counts over EPS, CommonStockSharesOutstanding first, then the latest date.
+            # Share counts before EPS, then the latest date.
             k = sorted(theirs, key=lambda k: (k[0] in EPS_TAGS, k[0] != CSO_TAG, [-ord(c) for c in k[1]], k[0], k[2]))[0]
             ratio = float(own[k] / theirs[k]) if k[0] in EPS_TAGS else float(theirs[k] / own[k])
             best = {"split_check_method": "restated_fact", "split_ref_adsh": f["adsh"], "split_ref_tag": k[0],
@@ -353,7 +331,7 @@ def split_check(sub: dict, own_num: list[dict], later: list[dict], later_num: li
 
 
 def fsds_shares(facts: dict) -> tuple[float | None, str | None, float]:
-    """The filing's FSDS share count (weighted-average diluted, else period-end outstanding) after the scale fix."""
+    """The filing's FSDS share count after the scale fix."""
     cur = lambda t: facts.get((t, "current"))
     raw, tag = (cur(WASO_TAG), WASO_TAG) if cur(WASO_TAG) is not None else (cur(CSO_TAG), CSO_TAG)
     _, ni, _ = pick(NI_TAGS, cur, lambda t: None)
@@ -364,9 +342,7 @@ def fsds_shares(facts: dict) -> tuple[float | None, str | None, float]:
 
 def recompute(kind: str, sub: dict, facts: dict, picks: dict, split: dict | None = None,
               cover: float | None = None, shares_split: float = 1.0) -> dict:
-    """Gold metrics recomputed from source values with the rules documented in step5_integration.md. cover = the
-    filing's cover-page shares from the Mongo document; shares_split = the split factor that applies to this filing's
-    share count (filing_returns: the company's latest-10-K split factor if filed on/before that 10-K)."""
+    """Recompute the gold metrics from source values (rules in docs/step5_integration.md)."""
     fsh, fsrc, _ = fsds_shares(facts)
     cur0 = lambda t: facts.get((t, "current"))
     cover_scale = (shares_scale(cover, pick(NI_TAGS, cur0, lambda t: None)[1], pick(EPS_TAGS, cur0, lambda t: None)[1],
@@ -473,9 +449,7 @@ def run(spark) -> list[dict]:
     g_fr = {r["adsh"]: r for r in rows(gold("filing_returns").filter(F.col("cik").isin(ciks)))}
     g_cv = {r["cik"]: r for r in rows(gold("company_valuation").filter(F.col("cik").isin(ciks)))}
 
-    # Source systems. The ticker is derived here independently of gold: every in-scope fsds.sub filing's instance
-    # prefix (Postgres) against the Stooq tickers with a positive close (Postgres), companies with a companyfacts
-    # document (Mongo) only.
+    # Source systems. Tickers are derived here without gold's code.
     with MongoClient(os.environ["MONGO_URI"]) as mongo:
         coll = mongo.edgar.companyfacts
         m_docs = {d["_id"]: d for d in coll.find({"_id": {"$in": ciks}})}
@@ -494,7 +468,7 @@ def run(spark) -> list[dict]:
         own_tk = company_tickers(all_subs, set(stooq_raw), with_doc)
         raw_needed = sorted({rt for c in ciks if c in own_tk for rt in stooq_raw[own_tk[c][0]]})
         p_px = pg_query(conn, "SELECT * FROM prices.daily WHERE ticker = ANY(%s)", (raw_needed,))
-        # The companies' in-scope filings with their facts (split check of each company's latest 10-K).
+        # In-scope filings with their facts, for the split check.
         src_ciks = sorted({p_sub[a]["cik"] for a in adshs})
         co_subs = [r for r in all_subs if r["cik"] in src_ciks]
         co_num = pg_query(conn, "SELECT * FROM fsds.num WHERE adsh = ANY(%s) AND tag = ANY(%s)",
@@ -502,7 +476,7 @@ def run(spark) -> list[dict]:
     p_num = [r for r in co_num if r["adsh"] in adshs]
 
     def latest_10k_split(src_cik: str) -> tuple[dict | None, dict | None]:
-        """(the company's latest in-scope 10-K as a source row, its split check) from source rows only."""
+        """(latest 10-K row, its split check) from source rows."""
         tenks = [r for r in co_subs if r["cik"] == src_cik and r["form"] == "10-K"]
         if not tenks:
             return None, None
@@ -513,7 +487,7 @@ def run(spark) -> list[dict]:
         later = [r for r in co_subs if r["cik"] == src_cik and r["filed"] > k["filed"]]
         return k, split_check(k, own, later, [r for r in co_num if r["adsh"] in {x["adsh"] for x in later}], fsh)
 
-    # Silver lookups (one query per table for all traces).
+    # One silver query per table for all traces.
     tickers = sorted({r["ticker"] for r in list(g_fr.values()) + list(g_cv.values())} | {v[0] for v in own_tk.values()
                                                                                           if v and v[0]})
     s_px = rows(silver("stooq_prices").filter(F.col("ticker").isin(tickers)), SILVER_PX)
@@ -531,7 +505,7 @@ def run(spark) -> list[dict]:
     b_px_df, b_px_m = bronze_parquet(spark, "stooq_prices")
     b_px = rows(b_px_df.filter(F.col("ticker").isin(raw_needed)))
     cf_prefix, cf_m = latest_bronze(spark, "edgar_companyfacts")
-    # Raw JSON lines, matched on the document's leading _id as written by extract_load.
+    # Match raw JSON lines on the leading _id.
     cf_lines = (spark.read.text(bronze_files(cf_prefix, cf_m)).withColumn("_object", F.input_file_name())
                 .filter(F.col("value").rlike('^\\{"_id": ?"(' + "|".join(ciks) + ')"')).collect())
     b_docs = {}
@@ -564,7 +538,7 @@ def run(spark) -> list[dict]:
 
         tenk, tenk_split = latest_10k_split(src_sub["cik"])
         split = tenk_split if form == "10-K" and tenk and tenk["adsh"] == adsh else None
-        if form == "10-K" and split is None:  # a 10-K that is not the latest: split check of this one
+        if form == "10-K" and split is None:  # not the latest 10-K
             later = [r for r in co_subs if r["cik"] == src_sub["cik"] and r["filed"] > src_sub["filed"]]
             split = split_check(src_sub, own_num, later, [r for r in co_num if r["adsh"] in {x["adsh"] for x in later}],
                                 fsds_shares(facts)[0])
@@ -580,7 +554,7 @@ def run(spark) -> list[dict]:
                           .get("units", {}).get(COVER["unit"], []))}
         cover_shown = [{c: v.get(c) for c in CF_SHOW} for v in sorted(cover_rows, key=lambda v: v["end"])]
 
-        # Bronze: same rows as the source, located in S3; compare every column.
+        # Bronze rows should equal the source rows.
         bs = b_sub.get(adsh, {})
         sub_identical = {k: v for k, v in bs.items() if k != "_object"} == src_sub
         key_of = lambda r: tuple(r[c] or None for c in ("tag", "version", "ddate", "qtrs", "uom", "segments", "coreg"))

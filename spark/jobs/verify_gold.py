@@ -53,7 +53,7 @@ def main():
         bad = fr.filter(~F.col("form").isin(FORMS) | ~F.col("growth_bucket").isin(
             "both_up", "both_down", "mixed", "insufficient_data")).count()
         check(bad == 0, "filing_returns: form and growth_bucket in allowed sets")
-        # reaction_date = acceptance date (before the close) or the next calendar day (at/after the close).
+        # Accepted at/after the close -> next day.
         expected = F.when(F.col("accepted").isNull(), F.col("filed")).otherwise(
             F.date_add(F.to_date("accepted"), F.when(F.col("accepted_after_close"), 1).otherwise(0)))
         bad = fr.filter(~F.col("reaction_date").eqNullSafe(expected)

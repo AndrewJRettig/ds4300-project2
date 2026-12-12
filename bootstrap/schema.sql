@@ -1,6 +1,5 @@
--- Source-system tables. Columns are TEXT on purpose: the source mirrors the
--- published files exactly (leading zeros, blanks, odd values intact). Typing
--- happens in Spark during Step 4.
+-- Source-system tables. All columns are TEXT so values match the files exactly;
+-- typing happens in Step 4.
 
 CREATE SCHEMA IF NOT EXISTS fsds;
 CREATE SCHEMA IF NOT EXISTS prices;
@@ -31,7 +30,7 @@ CREATE TABLE IF NOT EXISTS prices.daily (
     source_file TEXT NOT NULL
 );
 
--- Which seed files have been loaded, so reruns of `docker compose up` skip them.
+-- Seed files already loaded (skipped on rerun).
 CREATE TABLE IF NOT EXISTS meta.load_log (
     dataset     TEXT NOT NULL,
     source_file TEXT NOT NULL,
@@ -41,8 +40,7 @@ CREATE TABLE IF NOT EXISTS meta.load_log (
     loaded_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (dataset, source_file)
 );
--- file_rows = every data line in the seed file = loaded_rows + rejected_rows + filtered_rows.
--- rejected_rows: malformed lines dropped (wrong field count); filtered_rows: well-formed lines out of scope
--- (Stooq rows dated before [scope].price_start_date). Both are 0 for FSDS.
+-- file_rows = loaded_rows + rejected_rows (malformed) + filtered_rows (Stooq rows before
+-- price_start_date). Both are 0 for FSDS.
 ALTER TABLE meta.load_log ADD COLUMN IF NOT EXISTS rejected_rows BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE meta.load_log ADD COLUMN IF NOT EXISTS filtered_rows BIGINT NOT NULL DEFAULT 0;
