@@ -17,8 +17,8 @@
       "key_duplicate_keys": 0,
       "null_required_key_rows": 0,
       "orphan_files_removed": 0,
-      "bronze_prefix": "s3a://ds4300-lake/raw/fsds_sub/2026-12-11/",
-      "bronze_load_date": "2026-12-11",
+      "bronze_prefix": "s3a://ds4300-lake/raw/fsds_sub/2026-12-12/",
+      "bronze_load_date": "2026-12-12",
       "manifest_rows": 26703,
       "normalization": {
         "cik_padded": 26703,
@@ -43,7 +43,7 @@
         "detail": 0,
         "nciks": 0
       },
-      "seconds": 6.1
+      "seconds": 7.6
     },
     "fsds_num": {
       "iceberg_table": "lake.silver.fsds_num",
@@ -69,8 +69,8 @@
       "key_duplicate_keys": 126,
       "null_required_key_rows": 0,
       "orphan_files_removed": 0,
-      "bronze_prefix": "s3a://ds4300-lake/raw/fsds_num/2026-12-11/",
-      "bronze_load_date": "2026-12-11",
+      "bronze_prefix": "s3a://ds4300-lake/raw/fsds_num/2026-12-12/",
+      "bronze_load_date": "2026-12-12",
       "manifest_rows": 15038040,
       "normalization": {
         "segments_empty_to_null": 0,
@@ -85,7 +85,7 @@
         "qtrs": 0,
         "value": 0
       },
-      "seconds": 53.0,
+      "seconds": 56.0,
       "key_duplicate_keys_with_different_values": 126
     },
     "stooq_prices": {
@@ -106,8 +106,8 @@
       "key_duplicate_keys": 0,
       "null_required_key_rows": 0,
       "orphan_files_removed": 0,
-      "bronze_prefix": "s3a://ds4300-lake/raw/stooq_prices/2026-12-11/",
-      "bronze_load_date": "2026-12-11",
+      "bronze_prefix": "s3a://ds4300-lake/raw/stooq_prices/2026-12-12/",
+      "bronze_load_date": "2026-12-12",
       "manifest_rows": 3573628,
       "normalization": {
         "distinct_raw_tickers": 9506,
@@ -128,7 +128,7 @@
         "openint": 0
       },
       "ticker_collisions": [],
-      "seconds": 13.9
+      "seconds": 12.8
     },
     "companyfacts_companies": {
       "iceberg_table": "lake.silver.companyfacts_companies",
@@ -147,8 +147,8 @@
       "key_duplicate_keys": 0,
       "null_required_key_rows": 0,
       "orphan_files_removed": 0,
-      "bronze_prefix": "s3a://ds4300-lake/raw/edgar_companyfacts/2026-12-11/",
-      "bronze_load_date": "2026-12-11",
+      "bronze_prefix": "s3a://ds4300-lake/raw/edgar_companyfacts/2026-12-12/",
+      "bronze_load_date": "2026-12-12",
       "manifest_rows": 6027,
       "normalization": {
         "cik_json_number_padded": 4533,
@@ -165,7 +165,7 @@
         "fact_count": 0,
         "facts_in_scope": 0
       },
-      "seconds": 1.4
+      "seconds": 2.0
     },
     "companyfacts_facts": {
       "iceberg_table": "lake.silver.companyfacts_facts",
@@ -190,8 +190,8 @@
       "key_duplicate_keys": 0,
       "null_required_key_rows": 0,
       "orphan_files_removed": 0,
-      "bronze_prefix": "s3a://ds4300-lake/raw/edgar_companyfacts/2026-12-11/",
-      "bronze_load_date": "2026-12-11",
+      "bronze_prefix": "s3a://ds4300-lake/raw/edgar_companyfacts/2026-12-12/",
+      "bronze_load_date": "2026-12-12",
       "manifest_rows": 6027,
       "normalization": {
         "val_rounded_beyond_6_decimals": 1786,
@@ -212,7 +212,7 @@
         "min_filed": "2025-01-01",
         "taxonomies": "all"
       },
-      "seconds": 82.3,
+      "seconds": 68.6,
       "key_duplicate_keys_with_different_values": 0
     }
   },
@@ -227,8 +227,8 @@
     "in_scope_filings_whose_instance_ticker_is_a_stooq_ticker": 13288
   },
   "dropped_legacy_tables": [],
-  "generated_at": "2026-12-11T19:45:17+00:00",
-  "runtime_seconds": 333.1,
+  "generated_at": "2026-12-12T15:18:32+00:00",
+  "runtime_seconds": 362.3,
   "catalog": {
     "type": "glue",
     "name": "lake",

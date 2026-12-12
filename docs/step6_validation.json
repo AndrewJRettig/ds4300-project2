@@ -2,7 +2,7 @@
   "reconciliation": [
     {
       "dataset": "fsds_sub",
-      "hop": "Step 2 baseline \u2192 source now",
+      "hop": "Step 2 baseline -> source now",
       "from": "postgres `fsds.sub` (baseline)",
       "from_rows": 26703,
       "to": "postgres `fsds.sub` (live count)",
@@ -13,21 +13,21 @@
     },
     {
       "dataset": "fsds_sub",
-      "hop": "source \u2192 bronze (extract)",
+      "hop": "source -> bronze (extract)",
       "from": "postgres `fsds.sub` at extract",
       "from_rows": 26703,
-      "to": "manifest `s3://ds4300-lake/raw/fsds_sub/2026-12-11/`",
+      "to": "manifest `s3://ds4300-lake/raw/fsds_sub/2026-12-12/`",
       "to_rows": 26703,
       "difference": 0,
-      "explanation": "copied unchanged (parquet, 1 file(s), load date 2026-12-11)",
+      "explanation": "copied unchanged (parquet, 1 file(s), load date 2026-12-12)",
       "status": "PASS"
     },
     {
       "dataset": "fsds_sub",
-      "hop": "bronze manifest \u2192 bronze files read back",
+      "hop": "bronze manifest -> bronze files read back",
       "from": "manifest total_rows",
       "from_rows": 26703,
-      "to": "rows read from the 1 file(s) the manifest lists under s3://ds4300-lake/raw/fsds_sub/2026-12-11/",
+      "to": "rows read from the 1 file(s) the manifest lists under s3://ds4300-lake/raw/fsds_sub/2026-12-12/",
       "to_rows": 26703,
       "difference": 0,
       "explanation": "every file listed in the manifest is present and complete",
@@ -35,7 +35,7 @@
     },
     {
       "dataset": "fsds_sub",
-      "hop": "bronze \u2192 silver.fsds_sub",
+      "hop": "bronze -> silver.fsds_sub",
       "from": "bronze rows",
       "from_rows": 26703,
       "to": "`silver.fsds_sub`",
@@ -46,7 +46,7 @@
     },
     {
       "dataset": "fsds_num",
-      "hop": "Step 2 baseline \u2192 source now",
+      "hop": "Step 2 baseline -> source now",
       "from": "postgres `fsds.num` (baseline)",
       "from_rows": 15038040,
       "to": "postgres `fsds.num` (live count)",
@@ -57,21 +57,21 @@
     },
     {
       "dataset": "fsds_num",
-      "hop": "source \u2192 bronze (extract)",
+      "hop": "source -> bronze (extract)",
       "from": "postgres `fsds.num` at extract",
       "from_rows": 15038040,
-      "to": "manifest `s3://ds4300-lake/raw/fsds_num/2026-12-11/`",
+      "to": "manifest `s3://ds4300-lake/raw/fsds_num/2026-12-12/`",
       "to_rows": 15038040,
       "difference": 0,
-      "explanation": "copied unchanged (parquet, 16 file(s), load date 2026-12-11)",
+      "explanation": "copied unchanged (parquet, 16 file(s), load date 2026-12-12)",
       "status": "PASS"
     },
     {
       "dataset": "fsds_num",
-      "hop": "bronze manifest \u2192 bronze files read back",
+      "hop": "bronze manifest -> bronze files read back",
       "from": "manifest total_rows",
       "from_rows": 15038040,
-      "to": "rows read from the 16 file(s) the manifest lists under s3://ds4300-lake/raw/fsds_num/2026-12-11/",
+      "to": "rows read from the 16 file(s) the manifest lists under s3://ds4300-lake/raw/fsds_num/2026-12-12/",
       "to_rows": 15038040,
       "difference": 0,
       "explanation": "every file listed in the manifest is present and complete",
@@ -79,7 +79,7 @@
     },
     {
       "dataset": "fsds_num",
-      "hop": "bronze \u2192 silver.fsds_num",
+      "hop": "bronze -> silver.fsds_num",
       "from": "bronze rows",
       "from_rows": 15038040,
       "to": "`silver.fsds_num`",
@@ -90,7 +90,7 @@
     },
     {
       "dataset": "stooq_prices",
-      "hop": "Step 2 baseline \u2192 source now",
+      "hop": "Step 2 baseline -> source now",
       "from": "postgres `prices.daily` (baseline)",
       "from_rows": 3573628,
       "to": "postgres `prices.daily` (live count)",
@@ -101,21 +101,21 @@
     },
     {
       "dataset": "stooq_prices",
-      "hop": "source \u2192 bronze (extract)",
+      "hop": "source -> bronze (extract)",
       "from": "postgres `prices.daily` at extract",
       "from_rows": 3573628,
-      "to": "manifest `s3://ds4300-lake/raw/stooq_prices/2026-12-11/`",
+      "to": "manifest `s3://ds4300-lake/raw/stooq_prices/2026-12-12/`",
       "to_rows": 3573628,
       "difference": 0,
-      "explanation": "copied unchanged (parquet, 4 file(s), load date 2026-12-11)",
+      "explanation": "copied unchanged (parquet, 4 file(s), load date 2026-12-12)",
       "status": "PASS"
     },
     {
       "dataset": "stooq_prices",
-      "hop": "bronze manifest \u2192 bronze files read back",
+      "hop": "bronze manifest -> bronze files read back",
       "from": "manifest total_rows",
       "from_rows": 3573628,
-      "to": "rows read from the 4 file(s) the manifest lists under s3://ds4300-lake/raw/stooq_prices/2026-12-11/",
+      "to": "rows read from the 4 file(s) the manifest lists under s3://ds4300-lake/raw/stooq_prices/2026-12-12/",
       "to_rows": 3573628,
       "difference": 0,
       "explanation": "every file listed in the manifest is present and complete",
@@ -123,7 +123,7 @@
     },
     {
       "dataset": "stooq_prices",
-      "hop": "bronze \u2192 silver.stooq_prices",
+      "hop": "bronze -> silver.stooq_prices",
       "from": "bronze rows",
       "from_rows": 3573628,
       "to": "`silver.stooq_prices`",
@@ -134,7 +134,7 @@
     },
     {
       "dataset": "edgar_companyfacts",
-      "hop": "Step 2 baseline \u2192 source now",
+      "hop": "Step 2 baseline -> source now",
       "from": "mongo `edgar.companyfacts` (baseline)",
       "from_rows": 6027,
       "to": "mongo `edgar.companyfacts` (live count)",
@@ -145,21 +145,21 @@
     },
     {
       "dataset": "edgar_companyfacts",
-      "hop": "source \u2192 bronze (extract)",
+      "hop": "source -> bronze (extract)",
       "from": "mongo `edgar.companyfacts` at extract",
       "from_rows": 6027,
-      "to": "manifest `s3://ds4300-lake/raw/edgar_companyfacts/2026-12-11/`",
+      "to": "manifest `s3://ds4300-lake/raw/edgar_companyfacts/2026-12-12/`",
       "to_rows": 6027,
       "difference": 0,
-      "explanation": "copied unchanged (jsonl, 81 file(s), load date 2026-12-11)",
+      "explanation": "copied unchanged (jsonl, 81 file(s), load date 2026-12-12)",
       "status": "PASS"
     },
     {
       "dataset": "edgar_companyfacts",
-      "hop": "bronze manifest \u2192 bronze files read back",
+      "hop": "bronze manifest -> bronze files read back",
       "from": "manifest total_rows",
       "from_rows": 6027,
-      "to": "documents read from the 81 file(s) the manifest lists under s3://ds4300-lake/raw/edgar_companyfacts/2026-12-11/",
+      "to": "documents read from the 81 file(s) the manifest lists under s3://ds4300-lake/raw/edgar_companyfacts/2026-12-12/",
       "to_rows": 6027,
       "difference": 0,
       "explanation": "every file listed in the manifest is present and complete",
@@ -167,7 +167,7 @@
     },
     {
       "dataset": "edgar_companyfacts",
-      "hop": "bronze \u2192 silver.companyfacts_companies",
+      "hop": "bronze -> silver.companyfacts_companies",
       "from": "bronze documents",
       "from_rows": 6027,
       "to": "`silver.companyfacts_companies`",
@@ -178,8 +178,8 @@
     },
     {
       "dataset": "edgar_companyfacts",
-      "hop": "bronze \u2192 silver.companyfacts_facts",
-      "from": "6,027 documents \u2192 79,272,079 fact values, \u221265,016,010 filed before 2025-01-01 = values in scope",
+      "hop": "bronze -> silver.companyfacts_facts",
+      "from": "6,027 documents -> 79,272,079 fact values, \u221265,016,010 filed before 2025-01-01 = values in scope",
       "from_rows": 14256069,
       "to": "`silver.companyfacts_facts`",
       "to_rows": 14256069,
@@ -189,7 +189,7 @@
     },
     {
       "dataset": "fsds_sub",
-      "hop": "silver.fsds_sub \u2192 filings in scope",
+      "hop": "silver.fsds_sub -> filings in scope",
       "from": "`silver.fsds_sub`",
       "from_rows": 26703,
       "to": "distinct adsh with form in ['10-K', '10-Q']",
@@ -200,7 +200,7 @@
     },
     {
       "dataset": "fsds_sub",
-      "hop": "filings in scope \u2192 gold.filing_returns",
+      "hop": "filings in scope -> gold.filing_returns",
       "from": "in-scope filings",
       "from_rows": 22363,
       "to": "`gold.filing_returns`",
@@ -211,7 +211,7 @@
     },
     {
       "dataset": "fsds_sub",
-      "hop": "gold.filing_returns \u2192 gold.company_valuation",
+      "hop": "gold.filing_returns -> gold.company_valuation",
       "from": "`gold.filing_returns` (3,407 distinct cik)",
       "from_rows": 13394,
       "to": "`gold.company_valuation`",
@@ -222,7 +222,7 @@
     },
     {
       "dataset": "edgar_companyfacts",
-      "hop": "silver.companyfacts_companies \u2192 gold (distinct cik)",
+      "hop": "silver.companyfacts_companies -> gold (distinct cik)",
       "from": "`silver.companyfacts_companies`",
       "from_rows": 6027,
       "to": "distinct cik in `gold.filing_returns`",
@@ -233,7 +233,7 @@
     },
     {
       "dataset": "edgar_companyfacts",
-      "hop": "silver.companyfacts_facts \u2192 gold (cover-page shares)",
+      "hop": "silver.companyfacts_facts -> gold (cover-page shares)",
       "from": "`silver.companyfacts_facts`",
       "from_rows": 14256069,
       "to": "`gold.filing_returns` rows with shares_source = companyfacts_cover",
@@ -244,7 +244,7 @@
     },
     {
       "dataset": "fsds_num",
-      "hop": "silver.fsds_num \u2192 gold (facts as columns)",
+      "hop": "silver.fsds_num -> gold (facts as columns)",
       "from": "`silver.fsds_num`",
       "from_rows": 15038037,
       "to": "company-level facts with a configured tag for gold filings",
@@ -255,7 +255,7 @@
     },
     {
       "dataset": "stooq_prices",
-      "hop": "silver.stooq_prices \u2192 gold (price lookups)",
+      "hop": "silver.stooq_prices -> gold (price lookups)",
       "from": "`silver.stooq_prices`",
       "from_rows": 3573628,
       "to": "distinct tickers in `gold.filing_returns`",
@@ -493,7 +493,7 @@
       "unique": true
     },
     {
-      "table": "gold.filing_returns.adsh \u2286 silver.fsds_sub.adsh",
+      "table": "gold.filing_returns.adsh in silver.fsds_sub.adsh",
       "rows": null,
       "referential": [
         "adsh"
@@ -503,7 +503,7 @@
       "note": ""
     },
     {
-      "table": "gold.filing_returns.cik \u2286 silver.companyfacts_companies.cik",
+      "table": "gold.filing_returns.cik in silver.companyfacts_companies.cik",
       "rows": null,
       "referential": [
         "cik"
@@ -513,7 +513,7 @@
       "note": ""
     },
     {
-      "table": "gold.company_valuation.cik \u2286 silver.companyfacts_companies.cik",
+      "table": "gold.company_valuation.cik in silver.companyfacts_companies.cik",
       "rows": null,
       "referential": [
         "cik"
@@ -523,7 +523,7 @@
       "note": ""
     },
     {
-      "table": "gold.filing_returns.ticker \u2286 silver.stooq_prices.ticker",
+      "table": "gold.filing_returns.ticker in silver.stooq_prices.ticker",
       "rows": null,
       "referential": [
         "ticker"
@@ -533,7 +533,7 @@
       "note": ""
     },
     {
-      "table": "gold.company_valuation.ticker \u2286 silver.stooq_prices.ticker",
+      "table": "gold.company_valuation.ticker in silver.stooq_prices.ticker",
       "rows": null,
       "referential": [
         "ticker"
@@ -543,7 +543,7 @@
       "note": ""
     },
     {
-      "table": "gold.filing_returns (cik, adsh, cover_shares) \u2286 silver.companyfacts_facts cover-page facts",
+      "table": "gold.filing_returns (cik, adsh, cover_shares) in silver.companyfacts_facts cover-page facts",
       "rows": null,
       "referential": [
         "cik",
@@ -555,7 +555,7 @@
       "note": ""
     },
     {
-      "table": "gold.company_valuation (cik, adsh) \u2286 gold.filing_returns 10-Ks",
+      "table": "gold.company_valuation (cik, adsh) in gold.filing_returns 10-Ks",
       "rows": null,
       "referential": [
         "cik",
@@ -566,7 +566,7 @@
       "note": ""
     },
     {
-      "table": "silver.fsds_num.adsh \u2286 silver.fsds_sub.adsh",
+      "table": "silver.fsds_num.adsh in silver.fsds_sub.adsh",
       "rows": null,
       "referential": [
         "adsh"
@@ -576,7 +576,7 @@
       "note": ""
     },
     {
-      "table": "silver.companyfacts_facts.cik \u2286 silver.companyfacts_companies.cik",
+      "table": "silver.companyfacts_facts.cik in silver.companyfacts_companies.cik",
       "rows": null,
       "referential": [
         "cik"
@@ -588,7 +588,7 @@
   ],
   "traces": [
     {
-      "label": "Apple FY2025 10-K \u2192 gold.company_valuation",
+      "label": "Apple FY2025 10-K -> gold.company_valuation",
       "adsh": "0000320193-25-000079",
       "cik": "0000320193",
       "ticker": "AAPL",
@@ -598,7 +598,7 @@
       "checks_matched": 59
     },
     {
-      "label": "Microsoft FY2026 Q3 10-Q \u2192 gold.filing_returns",
+      "label": "Microsoft FY2026 Q3 10-Q -> gold.filing_returns",
       "adsh": "0001193125-26-191507",
       "cik": "0000789019",
       "ticker": "MSFT",
@@ -608,7 +608,7 @@
       "checks_matched": 27
     },
     {
-      "label": "Brown-Forman FY2026 10-K (ticker BF-B) \u2192 gold.company_valuation",
+      "label": "Brown-Forman FY2026 10-K (ticker BF-B) -> gold.company_valuation",
       "adsh": "0000014693-26-000024",
       "cik": "0000014693",
       "ticker": "BF-B",
@@ -620,11 +620,11 @@
   ],
   "failures": [],
   "inputs": {
-    "step2_generated_at": "2026-12-11T19:34:35+00:00",
-    "step4_generated_at": "2026-12-11T19:45:17+00:00",
-    "step5_generated_at": "2026-12-11T19:46:15+00:00"
+    "step2_generated_at": "2026-12-12T15:07:35+00:00",
+    "step4_generated_at": "2026-12-12T15:18:32+00:00",
+    "step5_generated_at": "2026-12-12T15:19:28+00:00"
   },
-  "generated_at": "2026-12-11T19:52:03+00:00",
-  "runtime_seconds": 338.4,
+  "generated_at": "2026-12-12T15:25:26+00:00",
+  "runtime_seconds": 347.7,
   "passed": true
 }

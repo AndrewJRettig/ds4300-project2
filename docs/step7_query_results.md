@@ -1,6 +1,6 @@
 # Step 7: Athena Query Results
 
-Generated 2026-12-11T19:52:04+00:00 by `athena/serve.py` (the `serve` compose service) against Floci's Athena. Each query below is saved as an Athena named query; results are also in `s3://ds4300-lake/athena-results/` and `docs/step7_results/<query>.csv`.
+Generated 2026-12-12T15:25:28+00:00 by `athena/serve.py` (the `serve` compose service) against Floci's Athena. Each query below is saved as an Athena named query; results are also in `s3://ds4300-lake/athena-results/` and `docs/step7_results/<query>.csv`.
 
 ## Glue Data Catalog
 

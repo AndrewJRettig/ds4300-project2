@@ -1,6 +1,6 @@
 # Step 5 Join Counts
 
-Generated 2026-12-11T19:46:15+00:00 by `spark/jobs/gold.py` in 54.6 s. Every number here is computed by the job (rerun = refresh). Full detail with example keys: [step5_join_counts.json](step5_join_counts.json). Definitions: [step5_integration.md](step5_integration.md).
+Generated 2026-12-12T15:19:28+00:00 by `spark/jobs/gold.py` in 53.5 s. Every number here is computed by the job (rerun = refresh). Full detail with example keys: [step5_join_counts.json](step5_join_counts.json). Definitions: [step5_integration.md](step5_integration.md).
 
 ## Inputs
 

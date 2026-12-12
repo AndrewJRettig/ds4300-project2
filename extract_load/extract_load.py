@@ -249,8 +249,8 @@ def write_summary():
         lines.append(
             f"| `{m['dataset']}` | {m['source']['system']} `{m['source']['object']}` | {m['load_date']} | "
             f"{m['file_count']} | {m['total_bytes'] / 1e6:,.1f} | {base} | {c['source_at_extract']:,} | "
-            f"{c['extracted']:,} | {'✅' if c['extracted_matches_source'] else '❌'} | "
-            f"{'✅' if c['extracted_matches_step2_baseline'] else '❌'} |")
+            f"{c['extracted']:,} | {'yes' if c['extracted_matches_source'] else 'no'} | "
+            f"{'yes' if c['extracted_matches_step2_baseline'] else 'no'} |")
     (MANIFEST_DIR / "summary.md").write_text("\n".join(lines) + "\n")
 
 

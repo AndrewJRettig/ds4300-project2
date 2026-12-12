@@ -624,7 +624,7 @@ def run(spark) -> list[dict]:
              "gold": fmt((target or {}).get("company_name", (target or {}).get("name")))},
             {"field": "Ticker", "source": f"fsds.sub.instance {fmt(src_sub['instance'])}; prices.daily {fmt(rt)}",
              "bronze": f"instance {fmt(bs.get('instance'))}; Stooq {fmt(rt)}",
-             "silver": f"instance_ticker_raw {fmt(ss['instance_ticker_raw'])} → instance_ticker {fmt(ss['instance_ticker'])}; "
+             "silver": f"instance_ticker_raw {fmt(ss['instance_ticker_raw'])} -> instance_ticker {fmt(ss['instance_ticker'])}; "
                        f"Stooq ticker {fmt(own_ticker)}",
              "gold": f"{fmt(ticker)} (ticker_match {fmt((target or {}).get('ticker_match'))}, exchange "
                      f"{fmt((target or {}).get('exchange'))} from Stooq folder)"},
@@ -717,15 +717,15 @@ def write(traces: list[dict], seconds: float):
          f"Generated {gen} by `spark/jobs/trace_records.py` (run by the `validate` service) in {seconds:.0f} s. Records are "
          "chosen in `[[validation.traces]]` in `config/pipeline.toml`; every value below is read live from that hop. "
          "Strings are shown in quotes, NULL as NULL. Full detail: [step6_traces.json](step6_traces.json).", "",
-         "| # | Record | adsh | cik | ticker | Gold table | Source → gold recomputation |", "|---|---|---|---|---|---|---|"]
+         "| # | Record | adsh | cik | ticker | Gold table | Source -> gold recomputation |", "|---|---|---|---|---|---|---|"]
     for n, t in enumerate(traces, 1):
         ok = sum(c["match"] for c in t["recomputed"])
         L.append(f"| {n} | {t['label']} | `{t['adsh']}` | `{t['cik']}` | `{t['ticker']}` | `gold.{t['gold_table']}` | "
-                 f"{'✅' if t['status'] == 'PASS' else '❌'} {ok}/{len(t['recomputed'])} fields match |")
+                 f"{'PASS' if t['status'] == 'PASS' else 'FAIL'} {ok}/{len(t['recomputed'])} fields match |")
     for n, t in enumerate(traces, 1):
         s, b, sv, g = t["source"], t["bronze"], t["silver"], t["gold"]
         L += ["", "---", "", f"## Trace {n}: {t['label']}", "", t["why"], "",
-              f"adsh `{t['adsh']}` · cik `{t['cik']}` · ticker `{t['ticker']}` · form {t['form']} · target `gold.{t['gold_table']}`"]
+              f"adsh `{t['adsh']}`, cik `{t['cik']}`, ticker `{t['ticker']}`, form {t['form']}, target `gold.{t['gold_table']}`"]
         if t["problems"]:
             L += ["", "**Problems:**", ""] + [f"- {p}" for p in t["problems"]]
         L += ["", "### Hop 1: source systems (raw text as loaded by bootstrap)", "",
@@ -738,7 +738,7 @@ def write(traces: list[dict], seconds: float):
               f"elements with `accn = '{t['adsh']}'` (gold uses the latest `end`)", ""]
         L += md_table(s["mongo_cover_shares"], CF_SHOW)
         td = t["ticker_derivation"]
-        L += ["", f"**Ticker from the instance file name**: `{td['instance']}` → prefix `{td['prefix']}` → Stooq "
+        L += ["", f"**Ticker from the instance file name**: `{td['instance']}` -> prefix `{td['prefix']}` -> Stooq "
               f"`{td['ticker']}` ({td['match']} match; raw Stooq ticker {td['stooq_raw']}). The company's ticker comes "
               f"from its latest in-scope filing whose prefix matches Stooq: `{td['company_ticker_from_adsh']}`."]
         L += ["", "**PostgreSQL `prices.daily`**: the closes the gold job uses (base = last close before the reaction "
@@ -746,15 +746,15 @@ def write(traces: list[dict], seconds: float):
               f"at/after {MARKET_CLOSE} ET)", ""] + md_table(s["postgres_prices_daily"], ["pick"] + PX_SHOW)
         L += ["", "### Hop 2: bronze (raw files in S3)", "",
               f"- `fsds_sub`: `{b['fsds_sub']['object']}`, identical to source in all columns: "
-              f"{'✅' if b['fsds_sub']['identical_to_source_all_columns'] else '❌'}",
+              f"{'yes' if b['fsds_sub']['identical_to_source_all_columns'] else 'no'}",
               f"- `fsds_num`: {b['fsds_num']['rows_for_adsh_and_tags']} rows for this adsh/tags, identical to source: "
-              f"{'✅' if b['fsds_num']['identical_to_source'] else '❌'}",
+              f"{'yes' if b['fsds_num']['identical_to_source'] else 'no'}",
               f"- `edgar_companyfacts`: `{b['edgar_companyfacts']['object']}` (one JSON line of "
               f"{b['edgar_companyfacts']['line_chars']:,} characters), document identical to Mongo: "
-              f"{'✅' if b['edgar_companyfacts']['identical_to_source_document'] else '❌'}; cover-page shares for this accn "
+              f"{'yes' if b['edgar_companyfacts']['identical_to_source_document'] else 'no'}; cover-page shares for this accn "
               f"in the line: {fmt(b['edgar_companyfacts']['cover_shares'])}",
               f"- `stooq_prices`: {b['stooq_prices']['rows_for_ticker']} rows for `{s['postgres_prices_daily'][0]['ticker'] if s['postgres_prices_daily'] else None}`, "
-              f"identical to source: {'✅' if b['stooq_prices']['identical_to_source'] else '❌'}", "",
+              f"identical to source: {'yes' if b['stooq_prices']['identical_to_source'] else 'no'}", "",
               "Bronze `fsds_sub` row (every column is still a string):", ""] + md_kv(b["fsds_sub"]["row"])
         L += ["", "Bronze `fsds_num` rows:", ""] + md_table(b["fsds_num"]["rows"], ["object"] + NUM_SHOW)
         L += ["", "Bronze `stooq_prices` rows:", ""] + md_table(b["stooq_prices"]["rows"], ["pick", "object"] + PX_SHOW)
@@ -763,7 +763,7 @@ def write(traces: list[dict], seconds: float):
         L += md_table(sv["fsds_num"], SILVER_NUM)
         L += ["", "**`silver.companyfacts_companies`**", ""] + md_kv(sv["companyfacts_companies"])
         L += ["", f"**`silver.companyfacts_facts`** rows for `{COVER['taxonomy']}:{COVER['tag']}` with `accn = adsh` "
-              "(exploded from facts → taxonomy → tag → units → values[]; dates typed, `val` decimal)", ""]
+              "(exploded from facts -> taxonomy -> tag -> units -> values[]; dates typed, `val` decimal)", ""]
         L += md_table(sv["companyfacts_facts"], SILVER_CF)
         sp = t["split_for_shares"]
         L += ["", f"Split factor for share counts: the company's latest in-scope 10-K `{sp['latest_10k']}` has "
@@ -781,7 +781,7 @@ def write(traces: list[dict], seconds: float):
         L += ["", "### Gold values recomputed by hand from the source rows above", "",
               "| Gold table | Field | From source values | Gold | Match |", "|---|---|---|---|---|"]
         L += [f"| `{c['gold_table']}` | `{c['field']}` | {cell(c['from_source'])} | {cell(c['gold'])} | "
-              f"{'✅' if c['match'] else '❌'} |" for c in t["recomputed"]]
+              f"{'yes' if c['match'] else 'no'} |" for c in t["recomputed"]]
     base.with_suffix(".md").write_text("\n".join(L) + "\n")
 
 

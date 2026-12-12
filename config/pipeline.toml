@@ -218,19 +218,19 @@ counts_file = "docs/step6_validation"  # .json + .md: count reconciliation + key
 traces_file = "docs/step6_traces"      # .json + .md: hop-by-hop traces (spark/jobs/trace_records.py)
 
 [[validation.traces]]
-label = "Apple FY2025 10-K → gold.company_valuation"
+label = "Apple FY2025 10-K -> gold.company_valuation"
 adsh = "0000320193-25-000079"
 gold_table = "company_valuation"
 why = "Large-cap 10-K: P/E and P/S inputs (diluted EPS, revenue) from fsds_num, cover-page shares outstanding from companyfacts (dei:EntityCommonStockSharesOutstanding for this accn) for the market cap and size bucket, and the first close on/after the reaction date (accepted 06:01 ET, pre-market, so the same day)."
 
 [[validation.traces]]
-label = "Microsoft FY2026 Q3 10-Q → gold.filing_returns"
+label = "Microsoft FY2026 Q3 10-Q -> gold.filing_returns"
 adsh = "0001193125-26-191507"
 gold_table = "filing_returns"
 why = "Quarterly filing: revenue and net income for the quarter and the same quarter a year earlier, and the Stooq closes behind ret_1d/5d/30d. The adsh prefix is the filing agent's CIK, not Microsoft's, so the cik join must come from fsds_sub; the companyfacts shares fact is matched on accn = adsh within cik 0000789019."
 
 [[validation.traces]]
-label = "Brown-Forman FY2026 10-K (ticker BF-B) → gold.company_valuation"
+label = "Brown-Forman FY2026 10-K (ticker BF-B) -> gold.company_valuation"
 adsh = "0000014693-26-000024"
 gold_table = "company_valuation"
 why = "Edge case: the instance file 'bfb-20260430_htm.xml' gives the prefix 'BFB', which is not a Stooq ticker; only after removing Stooq's class separator ('BF-B' -> 'BFB') does it match BF-B. Also a short CIK (14693) that must be zero-padded to '0000014693' to match the companyfacts document, and a dual-class company with no company-level cover-page share count."

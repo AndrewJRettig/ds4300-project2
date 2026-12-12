@@ -1,16 +1,16 @@
 # Step 4 Cleaning Counts
 
-Generated 2026-12-11T19:45:17+00:00 by `spark/jobs/silver.py` in 333.1 s. Iceberg catalog `lake` (type `glue`), namespace `silver`, warehouse `s3://ds4300-lake/warehouse/` on http://floci:4566. Full detail: [step4_cleaning_counts.json](step4_cleaning_counts.json).
+Generated 2026-12-12T15:18:32+00:00 by `spark/jobs/silver.py` in 362.3 s. Iceberg catalog `lake` (type `glue`), namespace `silver`, warehouse `s3://ds4300-lake/warehouse/` on http://floci:4566. Full detail: [step4_cleaning_counts.json](step4_cleaning_counts.json).
 
 Exact duplicates of the raw source rows (every column except the lineage column identical, compared as the original strings) are removed first; rows whose raw values differ but become identical after typing (e.g. beyond decimal(28,4) scale, blank vs NULL) are removed next and counted separately. Rows that share a natural key but differ elsewhere are kept and flagged (`is_duplicate`, `dup_count`). The raw-duplicate count is re-derived independently from the bronze files by Step 6 (`validate.py`).
 
 | Silver table | Bronze load | Rows in | Exact raw dups removed | Collapsed after typing | Rows out | In = out + removed + collapsed | Natural key | Rows flagged (key dup) | Keys duplicated | NULL key rows |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `lake.silver.fsds_sub` | 2026-12-11 | 26,703 | 0 | 0 | 26,703 | ✅ | `adsh` | 0 | 0 | 0 |
-| `lake.silver.fsds_num` | 2026-12-11 | 15,038,040 | 3 | 0 | 15,038,037 | ✅ | `adsh, tag, version, ddate, qtrs, uom, segments, coreg` | 252 | 126 | 0 |
-| `lake.silver.stooq_prices` | 2026-12-11 | 3,573,628 | 0 | 0 | 3,573,628 | ✅ | `ticker, trade_date` | 0 | 0 | 0 |
-| `lake.silver.companyfacts_companies` | 2026-12-11 | 6,027 | 0 | 0 | 6,027 | ✅ | `cik` | 0 | 0 | 0 |
-| `lake.silver.companyfacts_facts` | 2026-12-11 | 14,256,069 | 0 | 0 | 14,256,069 | ✅ | `cik, taxonomy, tag, unit, accn, period_start, period_end` | 0 | 0 | 0 |
+| `lake.silver.fsds_sub` | 2026-12-12 | 26,703 | 0 | 0 | 26,703 | yes | `adsh` | 0 | 0 | 0 |
+| `lake.silver.fsds_num` | 2026-12-12 | 15,038,040 | 3 | 0 | 15,038,037 | yes | `adsh, tag, version, ddate, qtrs, uom, segments, coreg` | 252 | 126 | 0 |
+| `lake.silver.stooq_prices` | 2026-12-12 | 3,573,628 | 0 | 0 | 3,573,628 | yes | `ticker, trade_date` | 0 | 0 | 0 |
+| `lake.silver.companyfacts_companies` | 2026-12-12 | 6,027 | 0 | 0 | 6,027 | yes | `cik` | 0 | 0 | 0 |
+| `lake.silver.companyfacts_facts` | 2026-12-12 | 14,256,069 | 0 | 0 | 14,256,069 | yes | `cik, taxonomy, tag, unit, accn, period_start, period_end` | 0 | 0 | 0 |
 
 ## Normalization fixes
 

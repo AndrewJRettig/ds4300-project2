@@ -238,10 +238,10 @@ def write_counts(counts: dict):
               "| Dataset | Seed file | File rows | Loaded rows | Rejected (malformed) | Filtered (out of scope) | Match |",
               "|---|---|---|---|---|---|---|"]
     for r in counts["load_log"]:
-        ok = "✅" if r["file_rows"] == r["loaded_rows"] + r["rejected_rows"] + r["filtered_rows"] else "❌"
+        ok = "yes" if r["file_rows"] == r["loaded_rows"] + r["rejected_rows"] + r["filtered_rows"] else "no"
         lines.append(f"| {r['dataset']} | {r['source_file']} | {r['file_rows']:,} | {r['loaded_rows']:,} | "
                      f"{r['rejected_rows']:,} | {r['filtered_rows']:,} | {ok} |")
-    ok = "✅" if mg["documents"] == mg["seed_files"] else "❌"
+    ok = "yes" if mg["documents"] == mg["seed_files"] else "no"
     lines.append(f"| edgar.companyfacts | companyfacts.zip (CIK*.json members) | {mg['seed_files']:,} | {mg['documents']:,} | 0 | 0 | {ok} |")
     (DOCS / "step2_baseline_counts.md").write_text("\n".join(lines) + "\n")
 

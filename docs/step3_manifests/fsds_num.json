@@ -1,113 +1,113 @@
 {
   "dataset": "fsds_num",
-  "load_date": "2026-12-11",
+  "load_date": "2026-12-12",
   "source": {
     "system": "postgres",
     "database": "sources",
     "object": "fsds.num"
   },
-  "target": "s3://ds4300-lake/raw/fsds_num/2026-12-11/",
-  "run_id": "20261211T193449Z-3bb695",
+  "target": "s3://ds4300-lake/raw/fsds_num/2026-12-12/",
+  "run_id": "20261212T150748Z-b0fb79",
   "format": "parquet",
   "compression": "snappy",
-  "extract_started_at": "2026-12-11T19:34:49+00:00",
-  "extract_finished_at": "2026-12-11T19:35:25+00:00",
+  "extract_started_at": "2026-12-12T15:07:48+00:00",
+  "extract_finished_at": "2026-12-12T15:08:23+00:00",
   "files": [
     {
-      "file": "part-20261211T193449Z-3bb695-00000.parquet",
+      "file": "part-20261212T150748Z-b0fb79-00000.parquet",
       "rows": 1000000,
       "bytes": 9591837,
-      "key": "raw/fsds_num/2026-12-11/part-20261211T193449Z-3bb695-00000.parquet"
+      "key": "raw/fsds_num/2026-12-12/part-20261212T150748Z-b0fb79-00000.parquet"
     },
     {
-      "file": "part-20261211T193449Z-3bb695-00001.parquet",
+      "file": "part-20261212T150748Z-b0fb79-00001.parquet",
       "rows": 1000000,
       "bytes": 13387138,
-      "key": "raw/fsds_num/2026-12-11/part-20261211T193449Z-3bb695-00001.parquet"
+      "key": "raw/fsds_num/2026-12-12/part-20261212T150748Z-b0fb79-00001.parquet"
     },
     {
-      "file": "part-20261211T193449Z-3bb695-00002.parquet",
+      "file": "part-20261212T150748Z-b0fb79-00002.parquet",
       "rows": 1000000,
       "bytes": 8791892,
-      "key": "raw/fsds_num/2026-12-11/part-20261211T193449Z-3bb695-00002.parquet"
+      "key": "raw/fsds_num/2026-12-12/part-20261212T150748Z-b0fb79-00002.parquet"
     },
     {
-      "file": "part-20261211T193449Z-3bb695-00003.parquet",
+      "file": "part-20261212T150748Z-b0fb79-00003.parquet",
       "rows": 1000000,
       "bytes": 9935394,
-      "key": "raw/fsds_num/2026-12-11/part-20261211T193449Z-3bb695-00003.parquet"
+      "key": "raw/fsds_num/2026-12-12/part-20261212T150748Z-b0fb79-00003.parquet"
     },
     {
-      "file": "part-20261211T193449Z-3bb695-00004.parquet",
+      "file": "part-20261212T150748Z-b0fb79-00004.parquet",
       "rows": 1000000,
       "bytes": 22634317,
-      "key": "raw/fsds_num/2026-12-11/part-20261211T193449Z-3bb695-00004.parquet"
+      "key": "raw/fsds_num/2026-12-12/part-20261212T150748Z-b0fb79-00004.parquet"
     },
     {
-      "file": "part-20261211T193449Z-3bb695-00005.parquet",
+      "file": "part-20261212T150748Z-b0fb79-00005.parquet",
       "rows": 1000000,
       "bytes": 21907451,
-      "key": "raw/fsds_num/2026-12-11/part-20261211T193449Z-3bb695-00005.parquet"
+      "key": "raw/fsds_num/2026-12-12/part-20261212T150748Z-b0fb79-00005.parquet"
     },
     {
-      "file": "part-20261211T193449Z-3bb695-00006.parquet",
+      "file": "part-20261212T150748Z-b0fb79-00006.parquet",
       "rows": 1000000,
       "bytes": 19884445,
-      "key": "raw/fsds_num/2026-12-11/part-20261211T193449Z-3bb695-00006.parquet"
+      "key": "raw/fsds_num/2026-12-12/part-20261212T150748Z-b0fb79-00006.parquet"
     },
     {
-      "file": "part-20261211T193449Z-3bb695-00007.parquet",
+      "file": "part-20261212T150748Z-b0fb79-00007.parquet",
       "rows": 1000000,
       "bytes": 15642854,
-      "key": "raw/fsds_num/2026-12-11/part-20261211T193449Z-3bb695-00007.parquet"
+      "key": "raw/fsds_num/2026-12-12/part-20261212T150748Z-b0fb79-00007.parquet"
     },
     {
-      "file": "part-20261211T193449Z-3bb695-00008.parquet",
+      "file": "part-20261212T150748Z-b0fb79-00008.parquet",
       "rows": 1000000,
       "bytes": 15464707,
-      "key": "raw/fsds_num/2026-12-11/part-20261211T193449Z-3bb695-00008.parquet"
+      "key": "raw/fsds_num/2026-12-12/part-20261212T150748Z-b0fb79-00008.parquet"
     },
     {
-      "file": "part-20261211T193449Z-3bb695-00009.parquet",
+      "file": "part-20261212T150748Z-b0fb79-00009.parquet",
       "rows": 1000000,
       "bytes": 9799033,
-      "key": "raw/fsds_num/2026-12-11/part-20261211T193449Z-3bb695-00009.parquet"
+      "key": "raw/fsds_num/2026-12-12/part-20261212T150748Z-b0fb79-00009.parquet"
     },
     {
-      "file": "part-20261211T193449Z-3bb695-00010.parquet",
+      "file": "part-20261212T150748Z-b0fb79-00010.parquet",
       "rows": 1000000,
       "bytes": 9324535,
-      "key": "raw/fsds_num/2026-12-11/part-20261211T193449Z-3bb695-00010.parquet"
+      "key": "raw/fsds_num/2026-12-12/part-20261212T150748Z-b0fb79-00010.parquet"
     },
     {
-      "file": "part-20261211T193449Z-3bb695-00011.parquet",
+      "file": "part-20261212T150748Z-b0fb79-00011.parquet",
       "rows": 1000000,
       "bytes": 9672673,
-      "key": "raw/fsds_num/2026-12-11/part-20261211T193449Z-3bb695-00011.parquet"
+      "key": "raw/fsds_num/2026-12-12/part-20261212T150748Z-b0fb79-00011.parquet"
     },
     {
-      "file": "part-20261211T193449Z-3bb695-00012.parquet",
+      "file": "part-20261212T150748Z-b0fb79-00012.parquet",
       "rows": 1000000,
       "bytes": 15085917,
-      "key": "raw/fsds_num/2026-12-11/part-20261211T193449Z-3bb695-00012.parquet"
+      "key": "raw/fsds_num/2026-12-12/part-20261212T150748Z-b0fb79-00012.parquet"
     },
     {
-      "file": "part-20261211T193449Z-3bb695-00013.parquet",
+      "file": "part-20261212T150748Z-b0fb79-00013.parquet",
       "rows": 1000000,
       "bytes": 9209356,
-      "key": "raw/fsds_num/2026-12-11/part-20261211T193449Z-3bb695-00013.parquet"
+      "key": "raw/fsds_num/2026-12-12/part-20261212T150748Z-b0fb79-00013.parquet"
     },
     {
-      "file": "part-20261211T193449Z-3bb695-00014.parquet",
+      "file": "part-20261212T150748Z-b0fb79-00014.parquet",
       "rows": 1000000,
       "bytes": 9557775,
-      "key": "raw/fsds_num/2026-12-11/part-20261211T193449Z-3bb695-00014.parquet"
+      "key": "raw/fsds_num/2026-12-12/part-20261212T150748Z-b0fb79-00014.parquet"
     },
     {
-      "file": "part-20261211T193449Z-3bb695-00015.parquet",
+      "file": "part-20261212T150748Z-b0fb79-00015.parquet",
       "rows": 38040,
       "bytes": 376972,
-      "key": "raw/fsds_num/2026-12-11/part-20261211T193449Z-3bb695-00015.parquet"
+      "key": "raw/fsds_num/2026-12-12/part-20261212T150748Z-b0fb79-00015.parquet"
     }
   ],
   "file_count": 16,
@@ -116,11 +116,11 @@
   "counts": {
     "source_at_extract": 15038040,
     "step2_baseline": 15038040,
-    "step2_baseline_generated_at": "2026-12-11T19:34:35+00:00",
+    "step2_baseline_generated_at": "2026-12-12T15:07:35+00:00",
     "extracted": 15038040,
     "extracted_matches_source": true,
     "extracted_matches_step2_baseline": true
   },
-  "loaded_at": "2026-12-11T19:35:26+00:00",
-  "seconds": 37.3
+  "loaded_at": "2026-12-12T15:08:24+00:00",
+  "seconds": 36.1
 }

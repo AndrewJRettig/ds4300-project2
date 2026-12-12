@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-11T19:52:02+00:00",
-  "seconds": 30.2,
+  "generated_at": "2026-12-12T15:25:26+00:00",
+  "seconds": 31.3,
   "traces": [
     {
-      "label": "Apple FY2025 10-K \u2192 gold.company_valuation",
+      "label": "Apple FY2025 10-K -> gold.company_valuation",
       "why": "Large-cap 10-K: P/E and P/S inputs (diluted EPS, revenue) from fsds_num, cover-page shares outstanding from companyfacts (dei:EntityCommonStockSharesOutstanding for this accn) for the market cap and size bucket, and the first close on/after the reaction date (accepted 06:01 ET, pre-market, so the same day).",
       "adsh": "0000320193-25-000079",
       "cik": "0000320193",
@@ -207,7 +207,7 @@
       },
       "bronze": {
         "fsds_sub": {
-          "object": "s3://ds4300-lake/raw/fsds_sub/2026-12-11/part-20261211T193449Z-c3f594-00000.parquet",
+          "object": "s3://ds4300-lake/raw/fsds_sub/2026-12-12/part-20261212T150748Z-acbbc6-00000.parquet",
           "row": {
             "adsh": "0000320193-25-000079",
             "cik": "320193",
@@ -223,12 +223,12 @@
             "source_quarter": "2025q4"
           },
           "identical_to_source_all_columns": true,
-          "load_date": "2026-12-11"
+          "load_date": "2026-12-12"
         },
         "fsds_num": {
           "rows": [
             {
-              "object": "part-20261211T193449Z-3bb695-00000.parquet",
+              "object": "part-20261212T150748Z-b0fb79-00000.parquet",
               "tag": "CommonStockSharesOutstanding",
               "version": "us-gaap/2025",
               "ddate": "20250930",
@@ -240,7 +240,7 @@
               "source_quarter": "2025q4"
             },
             {
-              "object": "part-20261211T193449Z-3bb695-00000.parquet",
+              "object": "part-20261212T150748Z-b0fb79-00000.parquet",
               "tag": "EarningsPerShareDiluted",
               "version": "us-gaap/2025",
               "ddate": "20240930",
@@ -252,7 +252,7 @@
               "source_quarter": "2025q4"
             },
             {
-              "object": "part-20261211T193449Z-3bb695-00000.parquet",
+              "object": "part-20261212T150748Z-b0fb79-00000.parquet",
               "tag": "EarningsPerShareDiluted",
               "version": "us-gaap/2025",
               "ddate": "20250930",
@@ -264,7 +264,7 @@
               "source_quarter": "2025q4"
             },
             {
-              "object": "part-20261211T193449Z-3bb695-00000.parquet",
+              "object": "part-20261212T150748Z-b0fb79-00000.parquet",
               "tag": "NetIncomeLoss",
               "version": "us-gaap/2025",
               "ddate": "20240930",
@@ -276,7 +276,7 @@
               "source_quarter": "2025q4"
             },
             {
-              "object": "part-20261211T193449Z-3bb695-00000.parquet",
+              "object": "part-20261212T150748Z-b0fb79-00000.parquet",
               "tag": "NetIncomeLoss",
               "version": "us-gaap/2025",
               "ddate": "20250930",
@@ -288,7 +288,7 @@
               "source_quarter": "2025q4"
             },
             {
-              "object": "part-20261211T193449Z-3bb695-00000.parquet",
+              "object": "part-20261212T150748Z-b0fb79-00000.parquet",
               "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
               "version": "us-gaap/2025",
               "ddate": "20240930",
@@ -300,7 +300,7 @@
               "source_quarter": "2025q4"
             },
             {
-              "object": "part-20261211T193449Z-3bb695-00000.parquet",
+              "object": "part-20261212T150748Z-b0fb79-00000.parquet",
               "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
               "version": "us-gaap/2025",
               "ddate": "20250930",
@@ -312,7 +312,7 @@
               "source_quarter": "2025q4"
             },
             {
-              "object": "part-20261211T193449Z-3bb695-00000.parquet",
+              "object": "part-20261212T150748Z-b0fb79-00000.parquet",
               "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
               "version": "us-gaap/2025",
               "ddate": "20240930",
@@ -324,7 +324,7 @@
               "source_quarter": "2025q4"
             },
             {
-              "object": "part-20261211T193449Z-3bb695-00000.parquet",
+              "object": "part-20261212T150748Z-b0fb79-00000.parquet",
               "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
               "version": "us-gaap/2025",
               "ddate": "20250930",
@@ -338,20 +338,20 @@
           ],
           "rows_for_adsh_and_tags": 63,
           "identical_to_source": true,
-          "load_date": "2026-12-11"
+          "load_date": "2026-12-12"
         },
         "edgar_companyfacts": {
-          "object": "s3://ds4300-lake/raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00006.jsonl.gz",
+          "object": "s3://ds4300-lake/raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00006.jsonl.gz",
           "line_chars": 3859379,
           "identical_to_source_document": true,
           "cover_shares": 14776353000.0,
-          "load_date": "2026-12-11"
+          "load_date": "2026-12-12"
         },
         "stooq_prices": {
           "rows": [
             {
               "pick": "base",
-              "object": "part-20261211T193526Z-63aefd-00000.parquet",
+              "object": "part-20261212T150824Z-fc44d3-00000.parquet",
               "ticker": "AAPL.US",
               "date": "20251030",
               "close": "270.197",
@@ -359,7 +359,7 @@
             },
             {
               "pick": "day 1",
-              "object": "part-20261211T193526Z-63aefd-00000.parquet",
+              "object": "part-20261212T150824Z-fc44d3-00000.parquet",
               "ticker": "AAPL.US",
               "date": "20251031",
               "close": "269.17",
@@ -367,7 +367,7 @@
             },
             {
               "pick": "day 5",
-              "object": "part-20261211T193526Z-63aefd-00000.parquet",
+              "object": "part-20261212T150824Z-fc44d3-00000.parquet",
               "ticker": "AAPL.US",
               "date": "20251106",
               "close": "268.573",
@@ -375,7 +375,7 @@
             },
             {
               "pick": "day 30",
-              "object": "part-20261211T193526Z-63aefd-00000.parquet",
+              "object": "part-20261212T150824Z-fc44d3-00000.parquet",
               "ticker": "AAPL.US",
               "date": "20251212",
               "close": "277.314",
@@ -384,7 +384,7 @@
           ],
           "rows_for_ticker": 487,
           "identical_to_source": true,
-          "load_date": "2026-12-11"
+          "load_date": "2026-12-12"
         }
       },
       "silver": {
@@ -689,7 +689,7 @@
           "field": "Ticker",
           "source": "fsds.sub.instance 'aapl-20250927_htm.xml'; prices.daily 'AAPL.US'",
           "bronze": "instance 'aapl-20250927_htm.xml'; Stooq 'AAPL.US'",
-          "silver": "instance_ticker_raw 'aapl' \u2192 instance_ticker 'AAPL'; Stooq ticker 'AAPL'",
+          "silver": "instance_ticker_raw 'aapl' -> instance_ticker 'AAPL'; Stooq ticker 'AAPL'",
           "gold": "'AAPL' (ticker_match 'exact', exchange 'Nasdaq' from Stooq folder)"
         },
         {
@@ -1152,7 +1152,7 @@
       ]
     },
     {
-      "label": "Microsoft FY2026 Q3 10-Q \u2192 gold.filing_returns",
+      "label": "Microsoft FY2026 Q3 10-Q -> gold.filing_returns",
       "why": "Quarterly filing: revenue and net income for the quarter and the same quarter a year earlier, and the Stooq closes behind ret_1d/5d/30d. The adsh prefix is the filing agent's CIK, not Microsoft's, so the cik join must come from fsds_sub; the companyfacts shares fact is matched on accn = adsh within cik 0000789019.",
       "adsh": "0001193125-26-191507",
       "cik": "0000789019",
@@ -1357,7 +1357,7 @@
       },
       "bronze": {
         "fsds_sub": {
-          "object": "s3://ds4300-lake/raw/fsds_sub/2026-12-11/part-20261211T193449Z-c3f594-00000.parquet",
+          "object": "s3://ds4300-lake/raw/fsds_sub/2026-12-12/part-20261212T150748Z-acbbc6-00000.parquet",
           "row": {
             "adsh": "0001193125-26-191507",
             "cik": "789019",
@@ -1373,12 +1373,12 @@
             "source_quarter": "2026q2"
           },
           "identical_to_source_all_columns": true,
-          "load_date": "2026-12-11"
+          "load_date": "2026-12-12"
         },
         "fsds_num": {
           "rows": [
             {
-              "object": "part-20261211T193449Z-3bb695-00008.parquet",
+              "object": "part-20261212T150748Z-b0fb79-00008.parquet",
               "tag": "CommonStockSharesOutstanding",
               "version": "us-gaap/2025",
               "ddate": "20260331",
@@ -1390,7 +1390,7 @@
               "source_quarter": "2026q2"
             },
             {
-              "object": "part-20261211T193449Z-3bb695-00008.parquet",
+              "object": "part-20261212T150748Z-b0fb79-00008.parquet",
               "tag": "EarningsPerShareDiluted",
               "version": "us-gaap/2025",
               "ddate": "20250331",
@@ -1402,7 +1402,7 @@
               "source_quarter": "2026q2"
             },
             {
-              "object": "part-20261211T193449Z-3bb695-00008.parquet",
+              "object": "part-20261212T150748Z-b0fb79-00008.parquet",
               "tag": "EarningsPerShareDiluted",
               "version": "us-gaap/2025",
               "ddate": "20260331",
@@ -1414,7 +1414,7 @@
               "source_quarter": "2026q2"
             },
             {
-              "object": "part-20261211T193449Z-3bb695-00008.parquet",
+              "object": "part-20261212T150748Z-b0fb79-00008.parquet",
               "tag": "NetIncomeLoss",
               "version": "us-gaap/2025",
               "ddate": "20250331",
@@ -1426,7 +1426,7 @@
               "source_quarter": "2026q2"
             },
             {
-              "object": "part-20261211T193449Z-3bb695-00008.parquet",
+              "object": "part-20261212T150748Z-b0fb79-00008.parquet",
               "tag": "NetIncomeLoss",
               "version": "us-gaap/2025",
               "ddate": "20260331",
@@ -1438,7 +1438,7 @@
               "source_quarter": "2026q2"
             },
             {
-              "object": "part-20261211T193449Z-3bb695-00008.parquet",
+              "object": "part-20261212T150748Z-b0fb79-00008.parquet",
               "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
               "version": "us-gaap/2025",
               "ddate": "20250331",
@@ -1450,7 +1450,7 @@
               "source_quarter": "2026q2"
             },
             {
-              "object": "part-20261211T193449Z-3bb695-00008.parquet",
+              "object": "part-20261212T150748Z-b0fb79-00008.parquet",
               "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
               "version": "us-gaap/2025",
               "ddate": "20260331",
@@ -1462,7 +1462,7 @@
               "source_quarter": "2026q2"
             },
             {
-              "object": "part-20261211T193449Z-3bb695-00008.parquet",
+              "object": "part-20261212T150748Z-b0fb79-00008.parquet",
               "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
               "version": "us-gaap/2025",
               "ddate": "20250331",
@@ -1474,7 +1474,7 @@
               "source_quarter": "2026q2"
             },
             {
-              "object": "part-20261211T193449Z-3bb695-00008.parquet",
+              "object": "part-20261212T150748Z-b0fb79-00008.parquet",
               "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
               "version": "us-gaap/2025",
               "ddate": "20260331",
@@ -1488,20 +1488,20 @@
           ],
           "rows_for_adsh_and_tags": 94,
           "identical_to_source": true,
-          "load_date": "2026-12-11"
+          "load_date": "2026-12-12"
         },
         "edgar_companyfacts": {
-          "object": "s3://ds4300-lake/raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00010.jsonl.gz",
+          "object": "s3://ds4300-lake/raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00010.jsonl.gz",
           "line_chars": 4937977,
           "identical_to_source_document": true,
           "cover_shares": 7428434704.0,
-          "load_date": "2026-12-11"
+          "load_date": "2026-12-12"
         },
         "stooq_prices": {
           "rows": [
             {
               "pick": "base",
-              "object": "part-20261211T193526Z-63aefd-00001.parquet",
+              "object": "part-20261212T150824Z-fc44d3-00001.parquet",
               "ticker": "MSFT.US",
               "date": "20260429",
               "close": "421.932",
@@ -1509,7 +1509,7 @@
             },
             {
               "pick": "day 1",
-              "object": "part-20261211T193526Z-63aefd-00001.parquet",
+              "object": "part-20261212T150824Z-fc44d3-00001.parquet",
               "ticker": "MSFT.US",
               "date": "20260430",
               "close": "405.351",
@@ -1517,7 +1517,7 @@
             },
             {
               "pick": "day 5",
-              "object": "part-20261211T193526Z-63aefd-00001.parquet",
+              "object": "part-20261212T150824Z-fc44d3-00001.parquet",
               "ticker": "MSFT.US",
               "date": "20260506",
               "close": "411.494",
@@ -1525,7 +1525,7 @@
             },
             {
               "pick": "day 30",
-              "object": "part-20261211T193526Z-63aefd-00001.parquet",
+              "object": "part-20261212T150824Z-fc44d3-00001.parquet",
               "ticker": "MSFT.US",
               "date": "20260611",
               "close": "388.856",
@@ -1534,7 +1534,7 @@
           ],
           "rows_for_ticker": 487,
           "identical_to_source": true,
-          "load_date": "2026-12-11"
+          "load_date": "2026-12-12"
         }
       },
       "silver": {
@@ -1794,7 +1794,7 @@
           "field": "Ticker",
           "source": "fsds.sub.instance 'msft-20260331_htm.xml'; prices.daily 'MSFT.US'",
           "bronze": "instance 'msft-20260331_htm.xml'; Stooq 'MSFT.US'",
-          "silver": "instance_ticker_raw 'msft' \u2192 instance_ticker 'MSFT'; Stooq ticker 'MSFT'",
+          "silver": "instance_ticker_raw 'msft' -> instance_ticker 'MSFT'; Stooq ticker 'MSFT'",
           "gold": "'MSFT' (ticker_match 'exact', exchange 'Nasdaq' from Stooq folder)"
         },
         {
@@ -2033,7 +2033,7 @@
       ]
     },
     {
-      "label": "Brown-Forman FY2026 10-K (ticker BF-B) \u2192 gold.company_valuation",
+      "label": "Brown-Forman FY2026 10-K (ticker BF-B) -> gold.company_valuation",
       "why": "Edge case: the instance file 'bfb-20260430_htm.xml' gives the prefix 'BFB', which is not a Stooq ticker; only after removing Stooq's class separator ('BF-B' -> 'BFB') does it match BF-B. Also a short CIK (14693) that must be zero-padded to '0000014693' to match the companyfacts document, and a dual-class company with no company-level cover-page share count.",
       "adsh": "0000014693-26-000024",
       "cik": "0000014693",
@@ -2192,7 +2192,7 @@
       },
       "bronze": {
         "fsds_sub": {
-          "object": "s3://ds4300-lake/raw/fsds_sub/2026-12-11/part-20261211T193449Z-c3f594-00000.parquet",
+          "object": "s3://ds4300-lake/raw/fsds_sub/2026-12-12/part-20261212T150748Z-acbbc6-00000.parquet",
           "row": {
             "adsh": "0000014693-26-000024",
             "cik": "14693",
@@ -2208,12 +2208,12 @@
             "source_quarter": "2026q2"
           },
           "identical_to_source_all_columns": true,
-          "load_date": "2026-12-11"
+          "load_date": "2026-12-12"
         },
         "fsds_num": {
           "rows": [
             {
-              "object": "part-20261211T193449Z-3bb695-00007.parquet",
+              "object": "part-20261212T150748Z-b0fb79-00007.parquet",
               "tag": "EarningsPerShareDiluted",
               "version": "us-gaap/2025",
               "ddate": "20250430",
@@ -2225,7 +2225,7 @@
               "source_quarter": "2026q2"
             },
             {
-              "object": "part-20261211T193449Z-3bb695-00007.parquet",
+              "object": "part-20261212T150748Z-b0fb79-00007.parquet",
               "tag": "EarningsPerShareDiluted",
               "version": "us-gaap/2025",
               "ddate": "20260430",
@@ -2237,7 +2237,7 @@
               "source_quarter": "2026q2"
             },
             {
-              "object": "part-20261211T193449Z-3bb695-00007.parquet",
+              "object": "part-20261212T150748Z-b0fb79-00007.parquet",
               "tag": "NetIncomeLoss",
               "version": "us-gaap/2025",
               "ddate": "20250430",
@@ -2249,7 +2249,7 @@
               "source_quarter": "2026q2"
             },
             {
-              "object": "part-20261211T193449Z-3bb695-00007.parquet",
+              "object": "part-20261212T150748Z-b0fb79-00007.parquet",
               "tag": "NetIncomeLoss",
               "version": "us-gaap/2025",
               "ddate": "20260430",
@@ -2261,7 +2261,7 @@
               "source_quarter": "2026q2"
             },
             {
-              "object": "part-20261211T193449Z-3bb695-00007.parquet",
+              "object": "part-20261212T150748Z-b0fb79-00007.parquet",
               "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
               "version": "us-gaap/2025",
               "ddate": "20250430",
@@ -2273,7 +2273,7 @@
               "source_quarter": "2026q2"
             },
             {
-              "object": "part-20261211T193449Z-3bb695-00007.parquet",
+              "object": "part-20261212T150748Z-b0fb79-00007.parquet",
               "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
               "version": "us-gaap/2025",
               "ddate": "20260430",
@@ -2287,20 +2287,20 @@
           ],
           "rows_for_adsh_and_tags": 57,
           "identical_to_source": true,
-          "load_date": "2026-12-11"
+          "load_date": "2026-12-12"
         },
         "edgar_companyfacts": {
-          "object": "s3://ds4300-lake/raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00000.jsonl.gz",
+          "object": "s3://ds4300-lake/raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00000.jsonl.gz",
           "line_chars": 3166974,
           "identical_to_source_document": true,
           "cover_shares": null,
-          "load_date": "2026-12-11"
+          "load_date": "2026-12-12"
         },
         "stooq_prices": {
           "rows": [
             {
               "pick": "base",
-              "object": "part-20261211T193526Z-63aefd-00001.parquet",
+              "object": "part-20261212T150824Z-fc44d3-00001.parquet",
               "ticker": "BF-B.US",
               "date": "20260612",
               "close": "26.5749",
@@ -2308,7 +2308,7 @@
             },
             {
               "pick": "day 1",
-              "object": "part-20261211T193526Z-63aefd-00001.parquet",
+              "object": "part-20261212T150824Z-fc44d3-00001.parquet",
               "ticker": "BF-B.US",
               "date": "20260615",
               "close": "26.5061",
@@ -2316,7 +2316,7 @@
             },
             {
               "pick": "day 5",
-              "object": "part-20261211T193526Z-63aefd-00001.parquet",
+              "object": "part-20261212T150824Z-fc44d3-00001.parquet",
               "ticker": "BF-B.US",
               "date": "20260622",
               "close": "26.8209",
@@ -2324,7 +2324,7 @@
             },
             {
               "pick": "day 30",
-              "object": "part-20261211T193526Z-63aefd-00001.parquet",
+              "object": "part-20261212T150824Z-fc44d3-00001.parquet",
               "ticker": "BF-B.US",
               "date": "20260728",
               "close": "28.4345",
@@ -2333,7 +2333,7 @@
           ],
           "rows_for_ticker": 487,
           "identical_to_source": true,
-          "load_date": "2026-12-11"
+          "load_date": "2026-12-12"
         }
       },
       "silver": {
@@ -2585,7 +2585,7 @@
           "field": "Ticker",
           "source": "fsds.sub.instance 'bfb-20260430_htm.xml'; prices.daily 'BF-B.US'",
           "bronze": "instance 'bfb-20260430_htm.xml'; Stooq 'BF-B.US'",
-          "silver": "instance_ticker_raw 'bfb' \u2192 instance_ticker 'BFB'; Stooq ticker 'BF-B'",
+          "silver": "instance_ticker_raw 'bfb' -> instance_ticker 'BFB'; Stooq ticker 'BF-B'",
           "gold": "'BF-B' (ticker_match 'squashed', exchange 'NYSE' from Stooq folder)"
         },
         {

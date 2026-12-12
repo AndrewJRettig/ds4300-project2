@@ -24,7 +24,7 @@ Company-level rows (no `segments`/`coreg`) for tags the business questions need:
 - Header: `<TICKER>,<PER>,<DATE>,<TIME>,<OPEN>,<HIGH>,<LOW>,<CLOSE>,<VOL>,<OPENINT>`
 - Latest AAPL row: `AAPL.US,D,20261210,000000,348.2,351.78,340.87,341.43,40174516,0`
 
-## Ticker join (FSDS CIK → SEC ticker → Stooq)
+## Ticker join (FSDS CIK -> SEC ticker -> Stooq)
 - SEC ticker map: 10,338 tickers
 - 10-K/10-Q filer CIKs in 2026q3: 5,483
 - With an SEC ticker: 5,007 (91%)

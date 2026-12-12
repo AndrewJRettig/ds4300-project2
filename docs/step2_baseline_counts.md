@@ -1,6 +1,6 @@
 # Step 2 Baseline Counts
 
-Generated 2026-12-11T19:34:35+00:00 by `bootstrap/load_sources.py`.
+Generated 2026-12-12T15:07:35+00:00 by `bootstrap/load_sources.py`.
 
 | Dataset | Source system | Object | Count |
 |---|---|---|---|
@@ -24,13 +24,13 @@ File rows = every data line in the seed file(s). Rejected = malformed lines (Sto
 
 | Dataset | Seed file | File rows | Loaded rows | Rejected (malformed) | Filtered (out of scope) | Match |
 |---|---|---|---|---|---|---|
-| fsds.num | 2025q4/num.txt | 3,832,977 | 3,832,977 | 0 | 0 | ✅ |
-| fsds.num | 2026q1/num.txt | 3,690,955 | 3,690,955 | 0 | 0 | ✅ |
-| fsds.num | 2026q2/num.txt | 3,608,711 | 3,608,711 | 0 | 0 | ✅ |
-| fsds.num | 2026q3/num.txt | 3,905,397 | 3,905,397 | 0 | 0 | ✅ |
-| fsds.sub | 2025q4/sub.txt | 6,304 | 6,304 | 0 | 0 | ✅ |
-| fsds.sub | 2026q1/sub.txt | 6,169 | 6,169 | 0 | 0 | ✅ |
-| fsds.sub | 2026q2/sub.txt | 7,714 | 7,714 | 0 | 0 | ✅ |
-| fsds.sub | 2026q3/sub.txt | 6,516 | 6,516 | 0 | 0 | ✅ |
-| prices.daily | d_us_txt.zip | 20,850,301 | 3,573,628 | 0 | 17,276,673 | ✅ |
-| edgar.companyfacts | companyfacts.zip (CIK*.json members) | 6,027 | 6,027 | 0 | 0 | ✅ |
+| fsds.num | 2025q4/num.txt | 3,832,977 | 3,832,977 | 0 | 0 | yes |
+| fsds.num | 2026q1/num.txt | 3,690,955 | 3,690,955 | 0 | 0 | yes |
+| fsds.num | 2026q2/num.txt | 3,608,711 | 3,608,711 | 0 | 0 | yes |
+| fsds.num | 2026q3/num.txt | 3,905,397 | 3,905,397 | 0 | 0 | yes |
+| fsds.sub | 2025q4/sub.txt | 6,304 | 6,304 | 0 | 0 | yes |
+| fsds.sub | 2026q1/sub.txt | 6,169 | 6,169 | 0 | 0 | yes |
+| fsds.sub | 2026q2/sub.txt | 7,714 | 7,714 | 0 | 0 | yes |
+| fsds.sub | 2026q3/sub.txt | 6,516 | 6,516 | 0 | 0 | yes |
+| prices.daily | d_us_txt.zip | 20,850,301 | 3,573,628 | 0 | 17,276,673 | yes |
+| edgar.companyfacts | companyfacts.zip (CIK*.json members) | 6,027 | 6,027 | 0 | 0 | yes |

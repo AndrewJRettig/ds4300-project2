@@ -576,7 +576,7 @@ def write_report(seconds: float):
     for name, m in tables.items():
         lines.append(f"| `{m['iceberg_table']}` | {m['bronze_load_date']} | {m['rows_in']:,} | "
                      f"{m['exact_duplicates_removed']:,} | {m.get('collapsed_after_typing', 0):,} | {m['rows_out']:,} | "
-                     f"{'✅' if m['reconciles'] else '❌'} | "
+                     f"{'yes' if m['reconciles'] else 'no'} | "
                      f"`{', '.join(m['natural_key'])}` | {m['key_duplicate_rows_flagged']:,} | "
                      f"{m['key_duplicate_keys']:,} | {m['null_required_key_rows']:,} |")
     lines += ["", "## Normalization fixes", "", "| Table | Fix | Count |", "|---|---|---|"]
@@ -611,7 +611,7 @@ def write_report(seconds: float):
     coll = tables.get("stooq_prices", {}).get("ticker_collisions", [])
     lines += ["", "## Stooq tickers that collapse to the same normalized ticker", "",
               f"{tables.get('stooq_prices', {}).get('normalization', {}).get('normalized_tickers_from_more_than_one_raw_ticker', 0)} normalized tickers."]
-    lines += [f"- `{c['ticker']}` ← {', '.join(f'`{r}`' for r in c['raw_tickers'])}" for c in coll]
+    lines += [f"- `{c['ticker']}` <- {', '.join(f'`{r}`' for r in c['raw_tickers'])}" for c in coll]
     lines += ["", "## Join-key checks across silver tables", "", "| Check | Count |", "|---|---|"]
     lines += [f"| {k.replace('_', ' ')} | {v:,} |" for k, v in RESULTS["checks"].items()]
     base.with_suffix(".md").write_text("\n".join(lines) + "\n")

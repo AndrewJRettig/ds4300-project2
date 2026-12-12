@@ -163,12 +163,12 @@ def reconcile(spark):
         if system == "mongo" and b.get("seed_files") not in (None, base_n):
             expl += (f"; note: {b['seed_files']:,} seed files vs {base_n:,} documents at bootstrap "
                      "(seed download still running when bootstrap ran)")
-        hop(dataset, "Step 2 baseline → source now", f"{system} `{obj}` (baseline)", base_n,
+        hop(dataset, "Step 2 baseline -> source now", f"{system} `{obj}` (baseline)", base_n,
             f"{system} `{obj}` (live count)", live[obj], expl, base_n == live[obj])
 
         prefix, manifest = latest_bronze(spark, dataset)
         at_extract = manifest["counts"]["source_at_extract"]
-        hop(dataset, "source → bronze (extract)", f"{system} `{obj}` at extract", at_extract,
+        hop(dataset, "source -> bronze (extract)", f"{system} `{obj}` at extract", at_extract,
             f"manifest `{manifest['target']}`", manifest["total_rows"],
             f"copied unchanged ({manifest['format']}, {manifest['file_count']} file(s), load date {manifest['load_date']})"
             if at_extract == manifest["total_rows"] == live[obj] else
@@ -183,7 +183,7 @@ def reconcile(spark):
         else:
             cf = companyfacts_recount(spark, files)
             actual = cf["docs"]
-        hop(dataset, "bronze manifest → bronze files read back", "manifest total_rows", manifest["total_rows"],
+        hop(dataset, "bronze manifest -> bronze files read back", "manifest total_rows", manifest["total_rows"],
             f"{unit} read from the {len(files)} file(s) the manifest lists under {prefix.replace('s3a://', 's3://')}",
             actual, "every file listed in the manifest is present and complete" if actual == manifest["total_rows"] else
             "files in S3 do not match the manifest", actual == manifest["total_rows"])
@@ -204,7 +204,7 @@ def reconcile(spark):
                 expl += f"; silver was built from {m.get('bronze_prefix')}, not the latest bronze load {prefix}"
             elif m and s_rows != m.get("rows_out"):
                 expl += f"; silver has {s_rows:,} rows but step4 recorded {m.get('rows_out'):,}"
-            hop(dataset, f"bronze → silver.{dataset}", "bronze rows", actual, f"`silver.{dataset}`", s_rows, expl, ok)
+            hop(dataset, f"bronze -> silver.{dataset}", "bronze rows", actual, f"`silver.{dataset}`", s_rows, expl, ok)
             summary[dataset] = {"source": live[obj], "bronze": actual, "silver": {dataset: s_rows}}
         else:
             # One document -> one company row; facts exploded (taxonomy -> tag -> unit -> values[]) into the fact table,
@@ -215,7 +215,7 @@ def reconcile(spark):
                     ("companyfacts_companies", actual, "bronze documents", cf["doc_dups"],
                      "one row per document (CIK) with its taxonomy/tag/fact-value counts"),
                     ("companyfacts_facts", cf["kept"],
-                     f"{actual:,} documents → {cf['values']:,} fact values, −{filtered:,} filed before "
+                     f"{actual:,} documents -> {cf['values']:,} fact values, −{filtered:,} filed before "
                      f"{CF['min_filed']} = values in scope", cf["kept_dups"],
                      f"`facts.<taxonomy>.<tag>.units.<unit>[]` exploded: one row per fact value; {cf['values']:,} values "
                      f"= {filtered:,} filtered ([silver.companyfacts].min_filed) + {cf['kept']:,} exploded")):
@@ -233,7 +233,7 @@ def reconcile(spark):
                 expl = f"{how}; {dup_expl}; {m.get('key_duplicate_rows_flagged', 0):,} key-duplicate rows flagged"
                 if s_rows + recounted + collapsed != src_rows:
                     expl += f"; {src_rows - recounted - collapsed - s_rows:+,} rows unaccounted for"
-                hop(dataset, f"bronze → silver.{table}", src_label, src_rows, f"`silver.{table}`", s_rows, expl, ok)
+                hop(dataset, f"bronze -> silver.{table}", src_label, src_rows, f"`silver.{table}`", s_rows, expl, ok)
                 summary[dataset]["silver"][table] = s_rows
 
     # ---- silver -> gold, recomputed independently of gold.py and cross-checked with step5 counts.
@@ -269,13 +269,13 @@ def reconcile(spark):
     fr = gold("filing_returns")
     fr_n = fr.count()
     top = ", ".join(f"{r['form']} {r['count']:,}" for r in out_forms[:6])
-    hop("fsds_sub", "silver.fsds_sub → filings in scope", "`silver.fsds_sub`", sub_n,
+    hop("fsds_sub", "silver.fsds_sub -> filings in scope", "`silver.fsds_sub`", sub_n,
         f"distinct adsh with form in {FORMS}", scope_n,
         f"{sub_n - scope_n:,} filings are other forms (amendments and non-10-K/10-Q forms; top: {top})", True)
     s5_nc = buckets.get("in-scope filings whose CIK has no companyfacts document")
     s5_nt = buckets.get("filings (with a companyfacts document) whose company has no Stooq ticker")
     agree = s5_nc == no_company and s5_nt == no_ticker
-    hop("fsds_sub", "filings in scope → gold.filing_returns", f"in-scope filings", scope_n, "`gold.filing_returns`", fr_n,
+    hop("fsds_sub", "filings in scope -> gold.filing_returns", f"in-scope filings", scope_n, "`gold.filing_returns`", fr_n,
         f"−{no_company:,} filings whose CIK has no companyfacts document (no XBRL facts at the SEC), −{no_ticker:,} "
         f"filings whose company's instance prefixes match no Stooq ticker (or lost a shared ticker); expected "
         f"{expected_fr:,}. Ticker derivation re-done here; "
@@ -287,7 +287,7 @@ def reconcile(spark):
     fr_ciks = fr.select("cik").distinct().count()
     tenk_ciks = fr.filter(F.col("form") == "10-K").select("cik").distinct().count()
     s5_q = buckets.get("companies with a Stooq ticker but no 10-K in scope")
-    hop("fsds_sub", "gold.filing_returns → gold.company_valuation", f"`gold.filing_returns` ({fr_ciks:,} distinct cik)",
+    hop("fsds_sub", "gold.filing_returns -> gold.company_valuation", f"`gold.filing_returns` ({fr_ciks:,} distinct cik)",
         fr_n, "`gold.company_valuation`", cv_n,
         f"one row per company (latest 10-K) instead of per filing: {fr_ciks:,} companies, −{fr_ciks - tenk_ciks:,} with "
         f"only 10-Qs in scope (step5: {n(s5_q)}); expected {tenk_ciks:,}",
@@ -298,7 +298,7 @@ def reconcile(spark):
     co_n, in_scope_n = companies.count(), in_scope_co.count()
     with_tk = in_scope_co.join(tick_ciks, "cik", "left_semi").count()
     gold_tk_ok = fr.select("cik", "ticker").distinct().join(tick_ciks, ["cik", "ticker"], "left_anti").count()
-    hop("edgar_companyfacts", "silver.companyfacts_companies → gold (distinct cik)", "`silver.companyfacts_companies`",
+    hop("edgar_companyfacts", "silver.companyfacts_companies -> gold (distinct cik)", "`silver.companyfacts_companies`",
         co_n, "distinct cik in `gold.filing_returns`", fr_ciks,
         f"−{co_n - in_scope_n:,} with no in-scope 10-K/10-Q, −{in_scope_n - with_tk:,} whose instance prefixes match "
         f"no Stooq ticker (or lost a shared ticker); expected {with_tk:,}; gold (cik, ticker) pairs that differ from "
@@ -308,7 +308,7 @@ def reconcile(spark):
              .select("cik", F.col("accn").alias("adsh"), "period_end", "val"))
     fr_cover = fr.select("cik", "adsh").join(cover.select("cik", "adsh").distinct(), ["cik", "adsh"], "left_semi").count()
     fr_src = fr.filter(F.col("shares_source") == "companyfacts_cover").count()
-    hop("edgar_companyfacts", "silver.companyfacts_facts → gold (cover-page shares)", "`silver.companyfacts_facts`",
+    hop("edgar_companyfacts", "silver.companyfacts_facts -> gold (cover-page shares)", "`silver.companyfacts_facts`",
         summary[dataset_cf]["silver"]["companyfacts_facts"], "`gold.filing_returns` rows with shares_source = "
         "companyfacts_cover", fr_src,
         f"looked up, not carried: {cover.count():,} {COVER['taxonomy']}:{COVER['tag']} rows in silver; "
@@ -323,13 +323,13 @@ def reconcile(spark):
                     & F.col("tag").isin([t for ts in CONFIG["financial_tags"].values() if isinstance(ts, list)
                                          for t in ts])))
     used_n = used.count()
-    hop("fsds_num", "silver.fsds_num → gold (facts as columns)", "`silver.fsds_num`", silver("fsds_num").count(),
+    hop("fsds_num", "silver.fsds_num -> gold (facts as columns)", "`silver.fsds_num`", silver("fsds_num").count(),
         "company-level facts with a configured tag for gold filings", used_n,
         "aggregated, not carried row-for-row: the matching current-period/prior-year facts become "
         "revenue_*, net_income_*, eps_diluted and diluted_shares columns of the gold rows", None)
     gold_tk = fr.select("ticker").distinct().count()
     px_n = summary["stooq_prices"]["silver"]["stooq_prices"]
-    hop("stooq_prices", "silver.stooq_prices → gold (price lookups)", "`silver.stooq_prices`", px_n,
+    hop("stooq_prices", "silver.stooq_prices -> gold (price lookups)", "`silver.stooq_prices`", px_n,
         "distinct tickers in `gold.filing_returns`", gold_tk,
         f"looked up, not carried: {stooq.count():,} tickers in silver; each gold row reads the last close before the "
         f"filing's reaction date and the closes on trading days {GOLD['return_horizons']} from it", None)
@@ -419,20 +419,20 @@ def key_checks(spark):
 
     # Referential integrity: every gold key exists where it was joined from.
     fr, cv = g("filing_returns"), g("company_valuation")
-    ref_check("gold.filing_returns.adsh ⊆ silver.fsds_sub.adsh", fr, s("fsds_sub"), ["adsh"])
-    ref_check("gold.filing_returns.cik ⊆ silver.companyfacts_companies.cik", fr, s("companyfacts_companies"), ["cik"])
-    ref_check("gold.company_valuation.cik ⊆ silver.companyfacts_companies.cik", cv, s("companyfacts_companies"), ["cik"])
-    ref_check("gold.filing_returns.ticker ⊆ silver.stooq_prices.ticker", fr, s("stooq_prices"), ["ticker"])
-    ref_check("gold.company_valuation.ticker ⊆ silver.stooq_prices.ticker", cv, s("stooq_prices"), ["ticker"])
+    ref_check("gold.filing_returns.adsh in silver.fsds_sub.adsh", fr, s("fsds_sub"), ["adsh"])
+    ref_check("gold.filing_returns.cik in silver.companyfacts_companies.cik", fr, s("companyfacts_companies"), ["cik"])
+    ref_check("gold.company_valuation.cik in silver.companyfacts_companies.cik", cv, s("companyfacts_companies"), ["cik"])
+    ref_check("gold.filing_returns.ticker in silver.stooq_prices.ticker", fr, s("stooq_prices"), ["ticker"])
+    ref_check("gold.company_valuation.ticker in silver.stooq_prices.ticker", cv, s("stooq_prices"), ["ticker"])
     cover = (s("companyfacts_facts").filter((F.col("taxonomy") == COVER["taxonomy"]) & (F.col("tag") == COVER["tag"])
                                             & (F.col("unit") == COVER["unit"]))
              .select("cik", F.col("accn").alias("adsh"), F.col("val").cast("double").alias("cover_shares")))
-    ref_check("gold.filing_returns (cik, adsh, cover_shares) ⊆ silver.companyfacts_facts cover-page facts",
+    ref_check("gold.filing_returns (cik, adsh, cover_shares) in silver.companyfacts_facts cover-page facts",
               fr.filter(F.col("cover_shares").isNotNull()), cover, ["cik", "adsh", "cover_shares"])
-    ref_check("gold.company_valuation (cik, adsh) ⊆ gold.filing_returns 10-Ks", cv,
+    ref_check("gold.company_valuation (cik, adsh) in gold.filing_returns 10-Ks", cv,
               fr.filter(F.col("form") == "10-K"), ["cik", "adsh"])
-    ref_check("silver.fsds_num.adsh ⊆ silver.fsds_sub.adsh", s("fsds_num"), s("fsds_sub"), ["adsh"])
-    ref_check("silver.companyfacts_facts.cik ⊆ silver.companyfacts_companies.cik", s("companyfacts_facts"),
+    ref_check("silver.fsds_num.adsh in silver.fsds_sub.adsh", s("fsds_num"), s("fsds_sub"), ["adsh"])
+    ref_check("silver.companyfacts_facts.cik in silver.companyfacts_companies.cik", s("companyfacts_facts"),
               s("companyfacts_companies"), ["cik"])
 
 
@@ -445,7 +445,7 @@ def write_report(seconds: float):
     REPORT["passed"] = not REPORT["failures"]
     base = APP / VAL["counts_file"]
     base.with_suffix(".json").write_text(json.dumps(REPORT, indent=2, default=str) + "\n")
-    icon = {"PASS": "✅", "FAIL": "❌", "INFO": "ℹ️", "WARN": "⚠️"}
+    icon = {"PASS": "PASS", "FAIL": "FAIL", "INFO": "INFO", "WARN": "WARN"}
     L = ["# Step 6 Validation Results", "",
          f"Generated {REPORT['generated_at']} by `spark/jobs/validate.py` (the `validate` compose service) in "
          f"{REPORT['runtime_seconds']} s. **Result: {'PASS' if REPORT['passed'] else 'FAIL'}** "
@@ -455,15 +455,15 @@ def write_report(seconds: float):
          "Inputs: " + ", ".join(f"{k.replace('_', ' ')} {v}" for k, v in REPORT.get("inputs", {}).items()), ""]
     if REPORT["failures"]:
         L += ["## Failures", ""] + [f"- {f}" for f in REPORT["failures"]] + [""]
-    L += ["## Row counts: raw → clean → curated", "",
+    L += ["## Row counts: raw -> clean -> curated", "",
           "| Dataset | Source system | Bronze (raw) | Silver (clean) | Gold (curated) |", "|---|---|---|---|---|"]
     for r in REPORT["summary"]:
         L.append(f"| `{r['dataset']}` | {r['source']:,} | {r['bronze']:,} | "
                  + "<br>".join(f"`{k}` {v:,}" for k, v in r["silver"].items()) + " | "
                  + "<br>".join(f"{k} {v:,}" for k, v in r.get("gold", {}).items()) + " |")
     L += ["", "## Reconciliation by hop", "",
-          "Status: ✅ counts reconcile with the documented removals; ❌ unexplained difference (fails the job); "
-          "ℹ️ rows are aggregated or looked up rather than carried one-to-one.", "",
+          "Status: PASS = counts reconcile with the documented removals; FAIL = unexplained difference (fails the job); "
+          "INFO = rows are aggregated or looked up rather than carried one-to-one.", "",
           "| Dataset | Hop | From | Rows | To | Rows | Difference | Explanation | Status |",
           "|---|---|---|---|---|---|---|---|---|"]
     for r in REPORT["reconciliation"]:
@@ -471,7 +471,7 @@ def write_report(seconds: float):
         L.append(f"| `{r['dataset']}` | {r['hop']} | {r['from']} | {n(r['from_rows'])} | {r['to']} | {n(r['to_rows'])} | "
                  f"{diff} | {r['explanation'].replace('|', '/')} | {icon[r['status']]} |")
     L += ["", "## Key checks", "", "NULL counts and uniqueness of join keys; referential checks confirm every gold key "
-          "exists in the table it was joined from. ⚠️ = duplicates that silver flags by design (not removed).", "",
+          "exists in the table it was joined from. WARN = duplicates that silver flags by design (not removed).", "",
           "| Table / check | Rows | NULL counts | Unique key | Duplicate keys (rows) | Status | Note |",
           "|---|---|---|---|---|---|---|"]
     for k in REPORT["key_checks"]:

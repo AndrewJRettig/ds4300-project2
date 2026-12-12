@@ -1,504 +1,504 @@
 {
   "dataset": "edgar_companyfacts",
-  "load_date": "2026-12-11",
+  "load_date": "2026-12-12",
   "source": {
     "system": "mongo",
     "database": "edgar",
     "object": "edgar.companyfacts"
   },
-  "target": "s3://ds4300-lake/raw/edgar_companyfacts/2026-12-11/",
-  "run_id": "20261211T193536Z-cdb310",
+  "target": "s3://ds4300-lake/raw/edgar_companyfacts/2026-12-12/",
+  "run_id": "20261212T150832Z-5ec347",
   "format": "jsonl",
   "compression": "gzip",
   "json_mode": "plain JSON, one document per line (MongoDB relaxed Extended JSON for non-JSON BSON types)",
-  "extract_started_at": "2026-12-11T19:35:36+00:00",
-  "extract_finished_at": "2026-12-11T19:39:36+00:00",
+  "extract_started_at": "2026-12-12T15:08:32+00:00",
+  "extract_finished_at": "2026-12-12T15:12:24+00:00",
   "files": [
     {
-      "file": "part-20261211T193536Z-cdb310-00000.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00000.jsonl.gz",
       "rows": 75,
       "bytes": 19316208,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00000.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00000.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00001.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00001.jsonl.gz",
       "rows": 75,
       "bytes": 19329375,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00001.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00001.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00002.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00002.jsonl.gz",
       "rows": 75,
       "bytes": 20106514,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00002.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00002.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00003.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00003.jsonl.gz",
       "rows": 75,
       "bytes": 17844982,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00003.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00003.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00004.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00004.jsonl.gz",
       "rows": 75,
       "bytes": 18897320,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00004.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00004.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00005.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00005.jsonl.gz",
       "rows": 75,
       "bytes": 18472203,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00005.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00005.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00006.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00006.jsonl.gz",
       "rows": 75,
       "bytes": 19292687,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00006.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00006.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00007.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00007.jsonl.gz",
       "rows": 75,
       "bytes": 20083526,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00007.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00007.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00008.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00008.jsonl.gz",
       "rows": 75,
       "bytes": 17437466,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00008.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00008.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00009.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00009.jsonl.gz",
       "rows": 75,
       "bytes": 18028267,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00009.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00009.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00010.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00010.jsonl.gz",
       "rows": 75,
       "bytes": 16339146,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00010.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00010.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00011.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00011.jsonl.gz",
       "rows": 75,
       "bytes": 17400021,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00011.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00011.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00012.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00012.jsonl.gz",
       "rows": 75,
       "bytes": 16199985,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00012.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00012.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00013.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00013.jsonl.gz",
       "rows": 75,
       "bytes": 18611112,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00013.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00013.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00014.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00014.jsonl.gz",
       "rows": 75,
       "bytes": 16727504,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00014.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00014.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00015.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00015.jsonl.gz",
       "rows": 75,
       "bytes": 18066386,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00015.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00015.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00016.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00016.jsonl.gz",
       "rows": 75,
       "bytes": 18430383,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00016.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00016.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00017.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00017.jsonl.gz",
       "rows": 75,
       "bytes": 17055625,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00017.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00017.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00018.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00018.jsonl.gz",
       "rows": 75,
       "bytes": 16564023,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00018.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00018.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00019.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00019.jsonl.gz",
       "rows": 75,
       "bytes": 17016547,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00019.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00019.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00020.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00020.jsonl.gz",
       "rows": 75,
       "bytes": 17585127,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00020.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00020.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00021.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00021.jsonl.gz",
       "rows": 75,
       "bytes": 16583976,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00021.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00021.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00022.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00022.jsonl.gz",
       "rows": 75,
       "bytes": 14668165,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00022.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00022.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00023.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00023.jsonl.gz",
       "rows": 75,
       "bytes": 16773797,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00023.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00023.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00024.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00024.jsonl.gz",
       "rows": 75,
       "bytes": 15046955,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00024.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00024.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00025.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00025.jsonl.gz",
       "rows": 75,
       "bytes": 15229347,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00025.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00025.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00026.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00026.jsonl.gz",
       "rows": 75,
       "bytes": 14111567,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00026.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00026.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00027.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00027.jsonl.gz",
       "rows": 75,
       "bytes": 14512122,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00027.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00027.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00028.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00028.jsonl.gz",
       "rows": 75,
       "bytes": 14851713,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00028.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00028.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00029.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00029.jsonl.gz",
       "rows": 75,
       "bytes": 13764431,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00029.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00029.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00030.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00030.jsonl.gz",
       "rows": 75,
       "bytes": 12616960,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00030.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00030.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00031.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00031.jsonl.gz",
       "rows": 75,
       "bytes": 13428267,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00031.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00031.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00032.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00032.jsonl.gz",
       "rows": 75,
       "bytes": 12543845,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00032.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00032.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00033.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00033.jsonl.gz",
       "rows": 75,
       "bytes": 13683199,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00033.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00033.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00034.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00034.jsonl.gz",
       "rows": 75,
       "bytes": 11681865,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00034.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00034.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00035.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00035.jsonl.gz",
       "rows": 75,
       "bytes": 12244755,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00035.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00035.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00036.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00036.jsonl.gz",
       "rows": 75,
       "bytes": 11201556,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00036.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00036.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00037.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00037.jsonl.gz",
       "rows": 75,
       "bytes": 11281204,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00037.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00037.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00038.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00038.jsonl.gz",
       "rows": 75,
       "bytes": 11708119,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00038.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00038.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00039.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00039.jsonl.gz",
       "rows": 75,
       "bytes": 11878467,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00039.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00039.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00040.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00040.jsonl.gz",
       "rows": 75,
       "bytes": 11603414,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00040.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00040.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00041.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00041.jsonl.gz",
       "rows": 75,
       "bytes": 10892265,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00041.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00041.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00042.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00042.jsonl.gz",
       "rows": 75,
       "bytes": 10082427,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00042.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00042.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00043.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00043.jsonl.gz",
       "rows": 75,
       "bytes": 10013638,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00043.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00043.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00044.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00044.jsonl.gz",
       "rows": 75,
       "bytes": 9982565,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00044.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00044.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00045.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00045.jsonl.gz",
       "rows": 75,
       "bytes": 9308019,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00045.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00045.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00046.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00046.jsonl.gz",
       "rows": 75,
       "bytes": 8562348,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00046.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00046.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00047.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00047.jsonl.gz",
       "rows": 75,
       "bytes": 7882157,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00047.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00047.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00048.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00048.jsonl.gz",
       "rows": 75,
       "bytes": 7434672,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00048.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00048.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00049.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00049.jsonl.gz",
       "rows": 75,
       "bytes": 8267854,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00049.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00049.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00050.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00050.jsonl.gz",
       "rows": 75,
       "bytes": 7610465,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00050.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00050.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00051.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00051.jsonl.gz",
       "rows": 75,
       "bytes": 7557289,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00051.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00051.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00052.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00052.jsonl.gz",
       "rows": 75,
       "bytes": 6894522,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00052.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00052.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00053.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00053.jsonl.gz",
       "rows": 75,
       "bytes": 6564969,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00053.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00053.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00054.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00054.jsonl.gz",
       "rows": 75,
       "bytes": 6535214,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00054.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00054.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00055.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00055.jsonl.gz",
       "rows": 75,
       "bytes": 5863253,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00055.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00055.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00056.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00056.jsonl.gz",
       "rows": 75,
       "bytes": 5316458,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00056.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00056.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00057.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00057.jsonl.gz",
       "rows": 75,
       "bytes": 5752321,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00057.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00057.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00058.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00058.jsonl.gz",
       "rows": 75,
       "bytes": 5296398,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00058.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00058.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00059.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00059.jsonl.gz",
       "rows": 75,
       "bytes": 6098580,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00059.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00059.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00060.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00060.jsonl.gz",
       "rows": 75,
       "bytes": 5387715,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00060.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00060.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00061.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00061.jsonl.gz",
       "rows": 75,
       "bytes": 4793506,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00061.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00061.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00062.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00062.jsonl.gz",
       "rows": 75,
       "bytes": 4300324,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00062.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00062.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00063.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00063.jsonl.gz",
       "rows": 75,
       "bytes": 4005253,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00063.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00063.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00064.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00064.jsonl.gz",
       "rows": 75,
       "bytes": 4110983,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00064.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00064.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00065.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00065.jsonl.gz",
       "rows": 75,
       "bytes": 3877789,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00065.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00065.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00066.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00066.jsonl.gz",
       "rows": 75,
       "bytes": 3529137,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00066.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00066.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00067.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00067.jsonl.gz",
       "rows": 75,
       "bytes": 3091718,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00067.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00067.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00068.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00068.jsonl.gz",
       "rows": 75,
       "bytes": 3225877,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00068.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00068.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00069.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00069.jsonl.gz",
       "rows": 75,
       "bytes": 2902856,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00069.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00069.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00070.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00070.jsonl.gz",
       "rows": 75,
       "bytes": 2473458,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00070.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00070.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00071.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00071.jsonl.gz",
       "rows": 75,
       "bytes": 1957648,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00071.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00071.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00072.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00072.jsonl.gz",
       "rows": 75,
       "bytes": 1509176,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00072.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00072.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00073.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00073.jsonl.gz",
       "rows": 75,
       "bytes": 1377912,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00073.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00073.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00074.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00074.jsonl.gz",
       "rows": 75,
       "bytes": 1221274,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00074.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00074.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00075.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00075.jsonl.gz",
       "rows": 75,
       "bytes": 1229379,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00075.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00075.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00076.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00076.jsonl.gz",
       "rows": 75,
       "bytes": 814190,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00076.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00076.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00077.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00077.jsonl.gz",
       "rows": 75,
       "bytes": 789812,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00077.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00077.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00078.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00078.jsonl.gz",
       "rows": 75,
       "bytes": 774376,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00078.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00078.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00079.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00079.jsonl.gz",
       "rows": 75,
       "bytes": 761663,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00079.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00079.jsonl.gz"
     },
     {
-      "file": "part-20261211T193536Z-cdb310-00080.jsonl.gz",
+      "file": "part-20261212T150832Z-5ec347-00080.jsonl.gz",
       "rows": 27,
       "bytes": 198861,
-      "key": "raw/edgar_companyfacts/2026-12-11/part-20261211T193536Z-cdb310-00080.jsonl.gz"
+      "key": "raw/edgar_companyfacts/2026-12-12/part-20261212T150832Z-5ec347-00080.jsonl.gz"
     }
   ],
   "file_count": 81,
@@ -507,11 +507,11 @@
   "counts": {
     "source_at_extract": 6027,
     "step2_baseline": 6027,
-    "step2_baseline_generated_at": "2026-12-11T19:34:35+00:00",
+    "step2_baseline_generated_at": "2026-12-12T15:07:35+00:00",
     "extracted": 6027,
     "extracted_matches_source": true,
     "extracted_matches_step2_baseline": true
   },
-  "loaded_at": "2026-12-11T19:39:41+00:00",
-  "seconds": 245.5
+  "loaded_at": "2026-12-12T15:12:28+00:00",
+  "seconds": 235.5
 }

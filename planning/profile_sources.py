@@ -137,7 +137,7 @@ Company-level rows (no `segments`/`coreg`) for tags the business questions need:
 - Header: `{stooq['header']}`
 - Latest AAPL row: `{stooq['last_row']}`
 
-## Ticker join (FSDS CIK → SEC ticker → Stooq)
+## Ticker join (FSDS CIK -> SEC ticker -> Stooq)
 - SEC ticker map: {join['sec_tickers']:,} tickers
 - 10-K/10-Q filer CIKs in {quarter}: {join['filers']:,}
 - With an SEC ticker: {join['with_ticker']:,} ({pct(join['with_ticker'], join['filers'])})
