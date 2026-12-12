@@ -17,6 +17,32 @@ XBRL instance file name (`aapl-20250927_htm.xml` → `AAPL`).
 
 The full design, decisions, and per-step documentation are in [project.md](project.md).
 
+## For graders: quick start
+
+- **Shared data folder:** https://drive.google.com/drive/folders/14pFdDClmlQF-T9ViSzEjFLWLavgvHqPH. It holds the 3 source archives (about 1.76 GB). Nothing to download by hand: the `seed` service fetches them into `data/seed/` and verifies their checksums. If the automatic download fails, see [Seed data](#seed-data).
+- **No API keys, AWS account, or `.env` file needed.** "AWS" is the class's Floci emulator, started by Compose.
+- **Docker Desktop with at least 10 GB of memory** (12 GB recommended; Settings → Resources) and about 30 GB of free disk.
+
+```bash
+docker compose up -d --build   # runs the whole pipeline, source-system setup included (~25 min with the download)
+docker compose wait serve      # waits for the last stage; prints 0 when every stage succeeded
+docker compose ps -a           # every stage "Exited (0)"; postgres, mongo, floci stay running
+```
+
+Then check the results, which the run writes to `docs/`:
+
+| Step | Look at | Expect |
+|---|---|---|
+| 2. Source systems | `docs/step2_baseline_counts.md` | 26,703 filings, 15,038,040 numeric facts, 3,573,628 price rows (Postgres); 6,027 companyfacts documents (Mongo) |
+| 3. Bronze | `docs/step3_manifests/summary.md` | 4 datasets in `s3://ds4300-lake/raw/<dataset>/<date>/`, extracted counts = source = baseline (all ✅) |
+| 4. Silver | `docs/step4_cleaning_counts.md` | 5 Iceberg tables; duplicates removed or flagged, with counts; 0 type-cast failures |
+| 5. Gold | `docs/step5_join_counts.md` | `gold.filing_returns` 13,394 rows, `gold.company_valuation` 3,322; every join failure counted, with a reason |
+| 6. Validation | `docs/step6_validation.md`, `docs/step6_trace_walkthrough.md` | **Result: PASS (0 failures)**; 3 records traced from source to gold |
+| 7. Athena | `docs/step7_query_results.md`, `docs/step7_athena.md` | 7 saved queries with results; answers to both questions |
+
+The `docs/` files in the repo come from the reference run on 2026-12-11. A new run rewrites them with the same counts and new timestamps.
+To browse the lake, open the Floci console at http://localhost:4566/_floci/ui (region `us-east-1`); see [Inspecting the lake](#inspecting-the-lake) for CLI commands.
+
 ## Architecture
 
 ```
