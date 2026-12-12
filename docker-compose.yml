@@ -1,12 +1,15 @@
 # AWS settings shared by every service that talks to "AWS" (Floci locally).
 # Floci accepts any credentials; account 000000000000 per the class setup.
+# These deliberately do NOT read the host's AWS_* variables: the class setup has you
+# `export AWS_ENDPOINT_URL=http://localhost:4566` for the AWS CLI, and inside a container
+# localhost is the container itself, not Floci. Override with PIPELINE_AWS_* if ever needed.
 x-aws-env: &aws-env
-  AWS_ENDPOINT_URL: ${AWS_ENDPOINT_URL:-http://floci:4566}
-  S3_ENDPOINT_URL: ${AWS_ENDPOINT_URL:-http://floci:4566}
-  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-000000000000}
-  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-test}
-  AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
-  AWS_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
+  AWS_ENDPOINT_URL: ${PIPELINE_AWS_ENDPOINT_URL:-http://floci:4566}
+  S3_ENDPOINT_URL: ${PIPELINE_AWS_ENDPOINT_URL:-http://floci:4566}
+  AWS_ACCESS_KEY_ID: ${PIPELINE_AWS_ACCESS_KEY_ID:-000000000000}
+  AWS_SECRET_ACCESS_KEY: ${PIPELINE_AWS_SECRET_ACCESS_KEY:-test}
+  AWS_DEFAULT_REGION: ${PIPELINE_AWS_REGION:-us-east-1}
+  AWS_REGION: ${PIPELINE_AWS_REGION:-us-east-1}
   S3_BUCKET: ${S3_BUCKET:-ds4300-lake}
 
 services:
