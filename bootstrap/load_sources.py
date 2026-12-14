@@ -1,6 +1,4 @@
 """Step 2: load data/seed/ into Postgres (FSDS, Stooq) and MongoDB (companyfacts) and record baseline counts.
-
-Idempotent: loaded files are logged in meta.load_log and skipped; Mongo documents are upserted by _id.
 """
 
 import json
